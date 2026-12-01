@@ -7,7 +7,7 @@
 //| independently reviewed by Codex (OpenAI).                        |
 //+------------------------------------------------------------------+
 #property copyright "Copyright (c) 2026 greenLab (Piotr). All rights reserved."
-#property version   "1.02"
+#property version   "1.03"
 #property description "Buy-only gold + S&P 500 basket martingale (research EA). Rules: docs/spec.md"
 
 #include <Trade\Trade.mqh>
@@ -21,7 +21,7 @@ enum ENUM_GLFX_MODE
 
 enum ENUM_GLFX_ADD_TRIGGER
   {
-   GLFX_ADD_BASKET_LOSS = 0, // 0: basket loss, % of B0, since the last fill
+   GLFX_ADD_BASKET_LOSS = 0, // 0: basket loss, % of the basket's invested notional, since the last fill
    GLFX_ADD_PRICE_DROP  = 1  // 1: average price drop of both legs, %, since the last fill
   };
 
@@ -33,9 +33,9 @@ input double                InpGoldWeightPct             = 50.0;                
 input double                InpBaseGoldLots              = 0.01;                 // Gold base volume, lots
 input double                InpMultiplier                = 2.0;                  // Volume multiplier per addition (param2)
 input ENUM_GLFX_ADD_TRIGGER InpAddTriggerMode            = GLFX_ADD_BASKET_LOSS; // Addition trigger mode (param4)
-input double                InpAddTriggerPct             = 5.0;                  // Addition trigger, % (param4)
+input double                InpAddTriggerPct             = 5.0;                  // Addition trigger, % (mode 0: of invested notional; mode 1: price) (param4)
 input int                   InpMaxLevels                 = 0;                    // Maximum additions, 0 = unlimited
-input double                InpBasketTPPct               = 1.0;                  // Basket take profit, % of B0 (param3)
+input double                InpBasketTPPct               = 1.0;                  // Basket take profit, % of the basket's invested notional (param3)
 input double                InpDivergencePct             = 3.0;                  // Divergence cut per leg, %; 0 = cut and breakeven exit off (param1)
 input int                   InpRestartDelaySec           = 10;                   // Wait after a cycle is confirmed closed, s
 input bool                  InpIncludeSwap               = true;                 // Count swap in the basket P/L
@@ -101,6 +101,8 @@ struct Basket
    double            commission;
    double            pl;           // basket P/L used for every decision
    double            notional;     // current notional of both legs, account currency
+   double            invested;     // notional at the entry prices of all open positions (what was put in)
+   bool              investedValid; // false if any open position could not be valued (thresholds then wait)
   };
 
 //--- state
@@ -345,7 +347,8 @@ int LevelFromComment(const string comment)
 void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
   {
    ZeroMemory(b);
-   double wGold = 0.0, wIndex = 0.0;
+   double wGold = 0.0, wIndex = 0.0, investedGold = 0.0, investedIndex = 0.0;
+   bool   unvalued = false;
    long newestGoldTime = -1, newestIndexTime = -1;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
@@ -360,6 +363,13 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
       b.profit     += PositionGetDouble(POSITION_PROFIT);
       b.swap       += PositionGetDouble(POSITION_SWAP);
       b.commission += vol * CommissionRate(sym) * 2.0;
+      double perLot = NotionalPerLot(sym, open);
+      if(perLot <= 0.0)
+         unvalued = true;
+      if(sym == InpGoldSymbol)
+         investedGold  += vol * perLot;
+      else
+         investedIndex += vol * perLot;
       if(sym == InpGoldSymbol)
         {
          b.nGold++;
@@ -386,6 +396,8 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
    b.avgGold  = (b.volGold  > 0.0) ? wGold  / b.volGold  : 0.0;
    b.avgIndex = (b.volIndex > 0.0) ? wIndex / b.volIndex : 0.0;
    b.pl       = b.profit + (InpIncludeSwap ? b.swap : 0.0) - b.commission;
+   b.invested      = investedGold + investedIndex;
+   b.investedValid = (!unvalued && b.invested > 0.0);
    b.notional = b.volGold  * NotionalPerLot(InpGoldSymbol,  bidGold)
               + b.volIndex * NotionalPerLot(InpIndexSymbol, bidIndex);
   }
@@ -821,7 +833,7 @@ void EndCycle(const int reason)
 
 int CheckExit(const Basket &b, const MqlTick &tg, const MqlTick &ti)
   {
-   if(b.pl >= InpBasketTPPct / 100.0 * g_B0)
+   if(b.investedValid && b.pl >= InpBasketTPPct / 100.0 * b.invested)
       return GLFX_EXIT_TP;
    if(InpDivergencePct <= 0.0)
       return GLFX_EXIT_NONE;
@@ -854,7 +866,7 @@ void TryAddition(const Basket &b, const MqlTick &tg, const MqlTick &ti)
      }
    bool trigger = false;
    if(InpAddTriggerMode == GLFX_ADD_BASKET_LOSS)
-      trigger = (b.pl <= g_plAtLastFill - InpAddTriggerPct / 100.0 * g_B0);
+      trigger = (b.investedValid && b.pl <= g_plAtLastFill - InpAddTriggerPct / 100.0 * b.invested);
    else if(g_lastFillGold > 0.0 && g_lastFillIndex > 0.0)
      {
       double dg = (tg.bid - g_lastFillGold)  / g_lastFillGold  * 100.0;
@@ -1063,7 +1075,7 @@ int OnInit()
    g_gvPrefix = StringFormat("GLFX.%08X.", Fnv1a32(identity));   // 14 characters, far below the 63-character limit
    RestoreState();
 
-   Log(StringFormat("start v1.02: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
+   Log(StringFormat("start v1.03: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
                     "TP %.2f%%, divergence %.2f%%, max levels %d",
                     (int)InpMode, InpGoldSymbol, InpIndexSymbol, InpGoldWeightPct, InpBaseGoldLots, InpMultiplier,
                     (int)InpAddTriggerMode, InpAddTriggerPct, InpBasketTPPct, InpDivergencePct, InpMaxLevels));

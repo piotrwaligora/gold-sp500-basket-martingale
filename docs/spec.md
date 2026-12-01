@@ -10,7 +10,8 @@ Version 0.9 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5
 | Basket | Both legs together. The EA only ever holds buy positions |
 | Cycle | From the first basket entry to the moment every EA position is confirmed closed |
 | Level | 0 = the initial entry; each addition raises the level by 1 |
-| B0 | `ACCOUNT_BALANCE` at the moment the cycle's first entry is sent |
+| B0 | `ACCOUNT_BALANCE` at the moment the cycle's first entry is sent (reported per cycle) |
+| Invested notional | Notional of all open EA positions at their entry prices: what has been put into the basket so far (it grows with every addition) |
 | Notional per lot | `price / SYMBOL_TRADE_TICK_SIZE * SYMBOL_TRADE_TICK_VALUE`, read from the symbol at run time (works for any contract size and account currency) |
 | Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` (account currency, USD in this study) × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
 | Leg move % | `(Bid - volume-weighted average entry price) / average entry price × 100` |
@@ -28,7 +29,7 @@ cycle closed, trading is allowed on both symbols and the server time is outside 
   (50/50 by value by default), rounded to the nearest volume step.
 
 **Exits** (any of them closes the whole basket at market; the reason is logged):
-1. **Take profit:** basket P/L ≥ `InpBasketTPPct` % of B0.
+1. **Take profit:** basket P/L ≥ `InpBasketTPPct` % of the invested notional ("the whole basket is up X%").
 2. **Divergence cut** (only if `InpDivergencePct` > 0): one leg's move ≥ +`InpDivergencePct` % and the other leg's move
    ≤ −`InpDivergencePct` %, whatever the basket P/L.
 3. **Breakeven exit** (only if `InpDivergencePct` > 0, level ≥ 1): basket P/L ≥ 0.
@@ -37,7 +38,8 @@ cycle closed, trading is allowed on both symbols and the server time is outside 
 and the breakeven exit off, and the EA then holds until the take profit or the broker's stop-out.
 
 **Addition** (level n → n+1), when no exit fired:
-- `InpAddTriggerMode = 0` (basket loss): basket P/L ≤ P/L at the last entry or addition − `InpAddTriggerPct` % of B0;
+- `InpAddTriggerMode = 0` (basket loss): basket P/L ≤ P/L at the last entry or addition − `InpAddTriggerPct` % of the
+  invested notional;
 - `InpAddTriggerMode = 1` (average price drop): the mean of the two legs' price moves since their last fills
   ≤ −`InpAddTriggerPct` %.
 
@@ -91,10 +93,10 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpGoldWeightPct` | double | 50 | Gold share of the basket by value |
 | `InpBaseGoldLots` | double | 0.01 | Gold base volume |
 | `InpMultiplier` | double | 2.0 | Volume multiplier per addition (param2) |
-| `InpAddTriggerMode` | enum | 0 | 0 basket loss % of B0, 1 average price drop % (param4 mode) |
+| `InpAddTriggerMode` | enum | 0 | 0 basket loss % of the invested notional, 1 average price drop % (param4 mode) |
 | `InpAddTriggerPct` | double | 5 | Addition trigger (param4) |
 | `InpMaxLevels` | int | 0 | 0 = unlimited |
-| `InpBasketTPPct` | double | 1.0 | Take profit, % of B0 (param3) |
+| `InpBasketTPPct` | double | 1.0 | Take profit, % of the invested notional (param3) |
 | `InpDivergencePct` | double | 3 | Divergence threshold per leg; 0 = divergence cut and breakeven exit off (param1) |
 | `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
 | `InpIncludeSwap` | bool | true | Swap counted in the basket P/L |
@@ -108,6 +110,10 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpRetryDelayMs` | int | 500 | Pause between attempts |
 | `InpRetryCooldownSec` | int | 60 | Wait after a failed basket entry or addition |
 | `InpMaxLogLines` | int | 20000 | Hard cap on printed lines per run (§6) |
+
+Thresholds are relative to the invested notional since EA v1.03 (1 Dec 2026). v1.02 measured them against the account
+balance B0: with a 0.01-lot basket worth about a quarter of a 10,000 USD account, a 2% threshold meant an 8% basket
+move, so the first S1 map showed almost no additions; it was stopped.
 
 ## 6. Engineering rules (demo- and live-ready)
 
