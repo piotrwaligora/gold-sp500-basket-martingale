@@ -8,7 +8,7 @@ research-b checker against its order (`orders/`): all **ZGODNE** (consistent wit
 
 | Run | Window | Deals | Spread only | + commission | + tester financing (block rate) | + historical daily financing | Max equity DD | Max level | Lowest margin level |
 |---|---|---|---|---|---|---|---|---|---|
-| D1 | 15 Jan - 31 Mar 2018 | 6 | −20.02 | −20.26 | −37.99 | −37.89 | 1.83% | 1 | 2,500%+ |
+| D1 | 15 Jan - 31 Mar 2018 | 6 | −20.02 | −20.26 | −37.99 | −37.89 | 1.83% | 1 | 2,445% |
 | D2 | Q4 2018 | 16 | 85.62 | 81.72 | 46.04 | 45.66 | 6.91% | 5 | 117% |
 | D3 | Feb - Apr 2020 (COVID crash) | 98 | 1,113.30 | 1,103.22 | 1,074.94 | 1,076.02 | 29.39% | 4 | 145% |
 
