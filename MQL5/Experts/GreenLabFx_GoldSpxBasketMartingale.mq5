@@ -7,7 +7,7 @@
 //| independently reviewed by Codex (OpenAI).                        |
 //+------------------------------------------------------------------+
 #property copyright "Copyright (c) 2026 greenLab (Piotr). All rights reserved."
-#property version   "1.00"
+#property version   "1.01"
 #property description "Buy-only gold + S&P 500 basket martingale (research EA). Rules: docs/spec.md"
 
 #include <Trade\Trade.mqh>
@@ -39,15 +39,15 @@ input double                InpBasketTPPct               = 1.0;                 
 input double                InpDivergencePct             = 3.0;                  // Divergence cut per leg, %; 0 = cut and breakeven exit off (param1)
 input int                   InpRestartDelaySec           = 10;                   // Wait after a cycle is confirmed closed, s
 input bool                  InpIncludeSwap               = true;                 // Count swap in the basket P/L
-input double                InpCommissionGoldPerLotSide  = 3.0;                  // Commission per lot per side, gold, account currency
-input double                InpCommissionIndexPerLotSide = 0.0;                  // Commission per lot per side, index, account currency
+input double                InpCommissionGoldPerLotSide  = 3.0;                  // Commission per lot per side, gold, account currency (USD here)
+input double                InpCommissionIndexPerLotSide = 0.0;                  // Commission per lot per side, index, account currency (USD here)
 input int                   InpMaxQuoteAgeSec            = 10;                   // Both quotes must be this fresh to act, s
 input int                   InpRolloverBlockMin          = 10;                   // No entries or additions this close to 00:00 server time, min
 input long                  InpMagic                     = 260101;               // Magic number
 input int                   InpDeviationPoints           = 30;                   // Allowed slippage, points
 input int                   InpMaxRetries                = 3;                    // Attempts per order
 input int                   InpRetryDelayMs              = 500;                  // Pause between attempts, ms
-input int                   InpRetryCooldownSec          = 60;                   // Wait after a failed basket entry or addition, s
+input int                   InpRetryCooldownSec          = 60;                   // Wait after a failed basket entry, addition or close, s
 input int                   InpMaxLogLines               = 20000;                // Hard cap on printed event lines per run
 
 //--- exit reasons
@@ -59,7 +59,16 @@ enum ENUM_GLFX_EXIT
    GLFX_EXIT_BREAKEVEN,
    GLFX_EXIT_STOPOUT,
    GLFX_EXIT_EXTERNAL,
+   GLFX_EXIT_INCOMPLETE,
    GLFX_EXIT_COUNT
+  };
+
+//--- basket opening result
+enum ENUM_GLFX_OPEN
+  {
+   GLFX_OPEN_OK = 0,        // both legs filled
+   GLFX_OPEN_FAILED,        // nothing left open by this attempt
+   GLFX_OPEN_UNBALANCED     // the first leg could not be undone: the basket must be liquidated
   };
 
 string ExitName(const int reason)
@@ -71,6 +80,7 @@ string ExitName(const int reason)
       case GLFX_EXIT_BREAKEVEN:  return "breakeven";
       case GLFX_EXIT_STOPOUT:    return "stop_out";
       case GLFX_EXIT_EXTERNAL:   return "closed_externally";
+      case GLFX_EXIT_INCOMPLETE: return "incomplete_basket";
      }
    return "none";
   }
@@ -86,6 +96,7 @@ struct Basket
    double            avgIndex;
    double            newestGold;   // open price of the newest gold position
    double            newestIndex;  // open price of the newest index position
+   int               maxLevel;     // highest level found in position comments, -1 if none
    double            profit;
    double            swap;
    double            commission;
@@ -95,11 +106,11 @@ struct Basket
 
 //--- state
 CTrade   g_trade;
-bool     g_isNetting          = false;
 bool     g_inCycle            = false;
 bool     g_closing            = false;
 bool     g_halted             = false;
 bool     g_stopOut            = false;
+bool     g_bhDone             = false;
 int      g_pendingReason      = GLFX_EXIT_NONE;
 int      g_level              = 0;
 long     g_cycleId            = 0;
@@ -113,9 +124,11 @@ datetime g_flatSince          = 0;
 datetime g_cooldownUntil      = 0;
 datetime g_nextEntryCheck     = 0;
 datetime g_nextMarginCheck    = 0;
+datetime g_nextCloseTry       = 0;
 string   g_gvPrefix           = "";
 
 //--- statistics for the summary
+long     g_basketsOpened      = 0;
 long     g_cyclesDone         = 0;
 long     g_exitCount[GLFX_EXIT_COUNT];
 int      g_maxLevel           = 0;
@@ -131,7 +144,9 @@ bool     g_logCapNotified     = false;
 int      g_marginLoggedLevel  = -1;
 int      g_maxLevelLogged     = -1;
 bool     g_baseMarginLogged   = false;
-bool     g_volumeWarned       = false;
+bool     g_marginApiLogged    = false;
+bool     g_warnMin[2]         = {false, false};
+bool     g_warnMax[2]         = {false, false};
 bool     g_closeFailLogged    = false;
 bool     g_lastBasketFailed   = false;
 bool     g_oneLegLogged       = false;
@@ -155,6 +170,13 @@ void Log(const string msg)
      }
    g_logLines++;
    Print("GLFX ", msg);
+  }
+
+int InitFail(const string msg, const int code)
+  {
+   if(!MQLInfoInteger(MQL_OPTIMIZATION))
+      Print("GLFX init failed: ", msg);
+   return code;
   }
 
 //+------------------------------------------------------------------+
@@ -182,42 +204,44 @@ int VolumeDigits(const double step)
    return d;
   }
 
-//--- nearest volume step, clamped to min/max; a raised or capped volume is reported once per run
+//--- nearest volume step, clamped to min/max; raised and capped volumes reported once per symbol and condition
 double RoundVolume(const string sym, const double requested)
   {
+   int    idx  = (sym == InpGoldSymbol) ? 0 : 1;
    double step = SymbolInfoDouble(sym, SYMBOL_VOLUME_STEP);
    double vmin = SymbolInfoDouble(sym, SYMBOL_VOLUME_MIN);
    double vmax = SymbolInfoDouble(sym, SYMBOL_VOLUME_MAX);
    if(step <= 0.0)
       return 0.0;
-   double v = MathRound(requested / step) * step;
-   v = NormalizeDouble(v, VolumeDigits(step));
-   if(v < vmin)
+   double v = NormalizeDouble(MathRound(requested / step) * step, VolumeDigits(step));
+   if(requested < vmin - 1e-12)
      {
-      if(!g_volumeWarned)
+      if(!g_warnMin[idx])
         {
-         Log(StringFormat("volume raised to the minimum on %s: requested %.4f, sent %.4f (exposure above the requested size)",
+         Log(StringFormat("volume below the minimum on %s: requested %.4f, sent %.4f (exposure above the requested size)",
                           sym, requested, vmin));
-         g_volumeWarned = true;
+         g_warnMin[idx] = true;
         }
       v = vmin;
      }
+   if(v < vmin)
+      v = vmin;
    if(vmax > 0.0 && v > vmax)
      {
-      if(!g_volumeWarned)
+      if(!g_warnMax[idx])
         {
          Log(StringFormat("volume capped at the maximum on %s: requested %.4f, sent %.4f", sym, requested, vmax));
-         g_volumeWarned = true;
+         g_warnMax[idx] = true;
         }
       v = vmax;
      }
    return v;
   }
 
-//--- index volume with the notional matching the gold leg at the chosen weight
-double IndexVolumeFor(const double goldVol, const double goldAsk, const double indexAsk)
+//--- index volume whose notional matches a gold volume at the chosen weight
+double IndexVolumeFor(const double goldVol, const double goldPrice, const double indexAsk)
   {
-   double goldNotional = goldVol * NotionalPerLot(InpGoldSymbol, goldAsk);
+   double goldNotional = goldVol * NotionalPerLot(InpGoldSymbol, goldPrice);
    double perLot       = NotionalPerLot(InpIndexSymbol, indexAsk);
    if(goldNotional <= 0.0 || perLot <= 0.0)
       return 0.0;
@@ -262,14 +286,21 @@ bool TradingAllowedNow()
    return (SymbolBuyable(InpGoldSymbol) && SymbolBuyable(InpIndexSymbol));
   }
 
-bool MarginOk(const double vg, const double vi, const double askG, const double askI)
+//--- 1 = enough free margin, 0 = not enough, -1 = the margin could not be calculated
+int MarginCheck(const double vg, const double vi, const double askG, const double askI)
   {
    double mg = 0.0, mi = 0.0;
-   if(!OrderCalcMargin(ORDER_TYPE_BUY, InpGoldSymbol, vg, askG, mg))
-      return false;
-   if(!OrderCalcMargin(ORDER_TYPE_BUY, InpIndexSymbol, vi, askI, mi))
-      return false;
-   return (mg + mi <= AccountInfoDouble(ACCOUNT_MARGIN_FREE));
+   if(!OrderCalcMargin(ORDER_TYPE_BUY, InpGoldSymbol, vg, askG, mg) ||
+      !OrderCalcMargin(ORDER_TYPE_BUY, InpIndexSymbol, vi, askI, mi))
+     {
+      if(!g_marginApiLogged)
+        {
+         g_marginApiLogged = true;
+         Log(StringFormat("margin calculation failed (error %d); the order is not sent", GetLastError()));
+        }
+      return -1;
+     }
+   return (mg + mi <= AccountInfoDouble(ACCOUNT_MARGIN_FREE)) ? 1 : 0;
   }
 
 double CommissionRate(const string sym)
@@ -277,6 +308,7 @@ double CommissionRate(const string sym)
    return (sym == InpGoldSymbol) ? InpCommissionGoldPerLotSide : InpCommissionIndexPerLotSide;
   }
 
+//--- the selected position belongs to this EA (magic + one of the two symbols)
 bool IsOurPosition(string &sym)
   {
    if(PositionGetInteger(POSITION_MAGIC) != InpMagic)
@@ -285,18 +317,28 @@ bool IsOurPosition(string &sym)
    return (sym == InpGoldSymbol || sym == InpIndexSymbol);
   }
 
+int LevelFromComment(const string comment)
+  {
+   if(StringFind(comment, "GLFX ") != 0)
+      return -1;
+   int p = StringFind(comment, " L");
+   if(p < 0)
+      return -1;
+   return (int)StringToInteger(StringSubstr(comment, p + 2));
+  }
+
 //+------------------------------------------------------------------+
 //| Basket valuation (spec section 1)                                |
 //+------------------------------------------------------------------+
 void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
   {
    ZeroMemory(b);
+   b.maxLevel = -1;
    double wGold = 0.0, wIndex = 0.0;
    long newestGoldTime = -1, newestIndexTime = -1;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
-      ulong ticket = PositionGetTicket(i);
-      if(ticket == 0)
+      if(PositionGetTicket(i) == 0)
          continue;
       string sym;
       if(!IsOurPosition(sym))
@@ -304,6 +346,9 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
       double vol  = PositionGetDouble(POSITION_VOLUME);
       double open = PositionGetDouble(POSITION_PRICE_OPEN);
       long   tmsc = PositionGetInteger(POSITION_TIME_MSC);
+      int    lvl  = LevelFromComment(PositionGetString(POSITION_COMMENT));
+      if(lvl > b.maxLevel)
+         b.maxLevel = lvl;
       b.profit     += PositionGetDouble(POSITION_PROFIT);
       b.swap       += PositionGetDouble(POSITION_SWAP);
       b.commission += vol * CommissionRate(sym) * 2.0;
@@ -351,23 +396,53 @@ int CountOurPositions()
    return n;
   }
 
-//+------------------------------------------------------------------+
-//| Persistent state in terminal global variables (no files)         |
-//+------------------------------------------------------------------+
-void SaveState()
+double OurVolume(const string symbol)
   {
-   GlobalVariableSet(g_gvPrefix + "B0",    g_B0);
-   GlobalVariableSet(g_gvPrefix + "PL",    g_plAtLastFill);
-   GlobalVariableSet(g_gvPrefix + "LFG",   g_lastFillGold);
-   GlobalVariableSet(g_gvPrefix + "LFI",   g_lastFillIndex);
-   GlobalVariableSet(g_gvPrefix + "LVL",   (double)g_level);
-   GlobalVariableSet(g_gvPrefix + "CYC",   (double)g_cycleId);
-   GlobalVariableSet(g_gvPrefix + "START", (double)g_cycleStart);
+   double v = 0.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      if(PositionGetTicket(i) == 0)
+         continue;
+      string sym;
+      if(IsOurPosition(sym) && sym == symbol)
+         v += PositionGetDouble(POSITION_VOLUME);
+     }
+   return v;
   }
 
-void ClearState()
+//--- newest EA position on a symbol (ticket and open price); false if there is none
+bool NewestOurPosition(const string symbol, ulong &ticket, double &price)
   {
-   GlobalVariablesDeleteAll(g_gvPrefix);
+   long newest = -1;
+   ticket = 0;
+   price  = 0.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong t = PositionGetTicket(i);
+      if(t == 0)
+         continue;
+      string sym;
+      if(!IsOurPosition(sym) || sym != symbol)
+         continue;
+      long tmsc = PositionGetInteger(POSITION_TIME_MSC);
+      if(tmsc > newest)
+        {
+         newest = tmsc;
+         ticket = t;
+         price  = PositionGetDouble(POSITION_PRICE_OPEN);
+        }
+     }
+   return (ticket != 0);
+  }
+
+//+------------------------------------------------------------------+
+//| Persistent state in terminal global variables (no files)         |
+//| Cycle keys are cleared at the end of each cycle; run keys (FLAT, |
+//| BH, SO) persist. In the tester every run starts clean.           |
+//+------------------------------------------------------------------+
+void GvSet(const string key, const double value)
+  {
+   GlobalVariableSet(g_gvPrefix + key, value);
   }
 
 double GvOr(const string key, const double fallback, bool &found)
@@ -377,28 +452,85 @@ double GvOr(const string key, const double fallback, bool &found)
    return found ? v : fallback;
   }
 
+void SaveCycleState()
+  {
+   GvSet("B0",    g_B0);
+   GvSet("PL",    g_plAtLastFill);
+   GvSet("LFG",   g_lastFillGold);
+   GvSet("LFI",   g_lastFillIndex);
+   GvSet("LVL",   (double)g_level);
+   GvSet("CYC",   (double)g_cycleId);
+   GvSet("START", (double)g_cycleStart);
+   GvSet("CLS",   g_closing ? (double)g_pendingReason : 0.0);
+  }
+
+void ClearCycleState()
+  {
+   string keys[] = {"B0", "PL", "LFG", "LFI", "LVL", "CYC", "START", "CLS"};
+   for(int i = 0; i < ArraySize(keys); i++)
+      GlobalVariableDel(g_gvPrefix + keys[i]);
+  }
+
+bool StopOutInHistory(const datetime from)
+  {
+   if(!HistorySelect(from, TimeCurrent()))
+      return false;
+   int n = HistoryDealsTotal();
+   for(int i = 0; i < n; i++)
+     {
+      ulong deal = HistoryDealGetTicket(i);
+      if(deal > 0 && HistoryDealGetInteger(deal, DEAL_REASON) == DEAL_REASON_SO)
+         return true;
+     }
+   return false;
+  }
+
 void RestoreState()
   {
+   if(MQLInfoInteger(MQL_TESTER))
+     {
+      GlobalVariablesDeleteAll(g_gvPrefix);   // every tester run and optimisation pass starts clean
+      return;
+     }
+   bool f = false;
+   g_flatSince = (datetime)(long)GvOr("FLAT", 0.0, f);
+   g_bhDone    = (GvOr("BH", 0.0, f) > 0.0);
+   g_stopOut   = (GvOr("SO", 0.0, f) > 0.0);
    if(CountOurPositions() == 0)
      {
-      ClearState();
+      ClearCycleState();
       return;
      }
    Basket b;
    ReadBasket(b, SymbolInfoDouble(InpGoldSymbol, SYMBOL_BID), SymbolInfoDouble(InpIndexSymbol, SYMBOL_BID));
-   bool f = false;
-   int levelGuess = g_isNetting ? 0 : MathMax(MathMax(b.nGold, b.nIndex) - 1, 0);
    g_inCycle       = true;
-   g_level         = (int)GvOr("LVL", levelGuess, f);
+   g_level         = (b.maxLevel >= 0) ? b.maxLevel
+                     : (int)GvOr("LVL", MathMax(MathMax(b.nGold, b.nIndex) - 1, 0), f);
    g_B0            = GvOr("B0", AccountInfoDouble(ACCOUNT_BALANCE), f);
    g_plAtLastFill  = GvOr("PL", 0.0, f);
    g_needPlInit    = !f;
-   g_lastFillGold  = GvOr("LFG", g_isNetting ? b.avgGold  : b.newestGold,  f);
-   g_lastFillIndex = GvOr("LFI", g_isNetting ? b.avgIndex : b.newestIndex, f);
+   g_lastFillGold  = GvOr("LFG", b.newestGold,  f);
+   g_lastFillIndex = GvOr("LFI", b.newestIndex, f);
    g_cycleId       = (long)GvOr("CYC", 1.0, f);
    g_cycleStart    = (datetime)(long)GvOr("START", (double)TimeCurrent(), f);
-   Log(StringFormat("state restored: cycle %I64d, level %d, B0 %.2f, gold %.2f lots, index %.2f lots",
-                    g_cycleId, g_level, g_B0, b.volGold, b.volIndex));
+   int cls         = (int)GvOr("CLS", 0.0, f);
+   if(cls > GLFX_EXIT_NONE && cls < GLFX_EXIT_COUNT)
+     {
+      g_closing       = true;
+      g_pendingReason = cls;
+     }
+   if(!g_stopOut && StopOutInHistory(g_cycleStart))
+     {
+      g_stopOut = true;
+      GvSet("SO", 1.0);
+     }
+   if(InpMode == GLFX_MODE_BUY_HOLD)
+      g_bhDone = true;
+   if(g_level > g_maxLevel)
+      g_maxLevel = g_level;
+   Log(StringFormat("state restored: cycle %I64d, level %d, B0 %.2f, gold %.2f lots, index %.2f lots, closing %s, stop-out %s",
+                    g_cycleId, g_level, g_B0, b.volGold, b.volIndex, g_closing ? ExitName(g_pendingReason) : "no",
+                    g_stopOut ? "yes" : "no"));
   }
 
 //+------------------------------------------------------------------+
@@ -420,9 +552,11 @@ void LogRefusal(const string what, const uint rc, const int attempt)
                     what, attempt, InpMaxRetries, rc, g_trade.ResultRetcodeDescription()));
   }
 
+//--- market buy; after a reported failure the positions are reconciled, so an order that executed anyway counts as filled
 bool SendBuy(const string sym, const double vol, const string comment,
-             double &fillPrice, double &filledVol, ulong &orderTicket)
+             double &fillPrice, double &filledVol, ulong &ticket)
   {
+   double before = OurVolume(sym);
    for(int attempt = 1; attempt <= InpMaxRetries; attempt++)
      {
       g_trade.SetTypeFillingBySymbol(sym);
@@ -431,15 +565,40 @@ bool SendBuy(const string sym, const double vol, const string comment,
       if(ok && (rc == TRADE_RETCODE_DONE || rc == TRADE_RETCODE_DONE_PARTIAL))
         {
          g_lastLoggedRetcode = 0;
-         orderTicket = g_trade.ResultOrder();
-         filledVol   = g_trade.ResultVolume();
-         fillPrice   = g_trade.ResultPrice();
-         if(fillPrice <= 0.0 && HistoryDealSelect(g_trade.ResultDeal()))
-            fillPrice = HistoryDealGetDouble(g_trade.ResultDeal(), DEAL_PRICE);
-         if(fillPrice <= 0.0)
-            fillPrice = SymbolInfoDouble(sym, SYMBOL_ASK);
+         ulong deal = g_trade.ResultDeal();
+         filledVol  = g_trade.ResultVolume();
+         fillPrice  = g_trade.ResultPrice();
+         ticket     = g_trade.ResultOrder();   // hedging: the position ticket is the opening order ticket
+         if(deal > 0 && HistoryDealSelect(deal))
+           {
+            long posId = HistoryDealGetInteger(deal, DEAL_POSITION_ID);
+            if(posId > 0)
+               ticket = (ulong)posId;
+            if(fillPrice <= 0.0)
+               fillPrice = HistoryDealGetDouble(deal, DEAL_PRICE);
+           }
+         if(fillPrice <= 0.0 || !PositionSelectByTicket(ticket))
+           {
+            double p = 0.0;
+            ulong  t = 0;
+            if(NewestOurPosition(sym, t, p))
+              {
+               ticket = t;
+               if(fillPrice <= 0.0)
+                  fillPrice = p;
+              }
+           }
          if(rc == TRADE_RETCODE_DONE_PARTIAL)
             Log(StringFormat("partial fill on %s: requested %.2f, filled %.2f", sym, vol, filledVol));
+         return true;
+        }
+      double after = OurVolume(sym);
+      if(after > before + 1e-8)
+        {
+         filledVol = after - before;
+         NewestOurPosition(sym, ticket, fillPrice);
+         Log(StringFormat("buy %.2f %s reported retcode %u but a fill of %.2f was found; treated as filled",
+                          vol, sym, rc, filledVol));
          return true;
         }
       LogRefusal(StringFormat("buy %.2f %s", vol, sym), rc, attempt);
@@ -501,53 +660,45 @@ bool CloseAll()
    return (CountOurPositions() == 0);
   }
 
-//--- undo the first leg of a basket whose second leg failed
-void RollbackLeg(const string sym, const double vol, const ulong orderTicket)
-  {
-   bool done = false;
-   if(!g_isNetting)
-     {
-      // hedging: the position ticket equals the ticket of the order that opened it
-      done = ClosePosition(orderTicket, sym);
-     }
-   else if(PositionSelect(sym))
-     {
-      ulong ticket = (ulong)PositionGetInteger(POSITION_TICKET);
-      g_trade.SetTypeFillingBySymbol(sym);
-      if(PositionGetDouble(POSITION_VOLUME) <= vol + 1e-8)
-         done = ClosePosition(ticket, sym);
-      else
-         done = g_trade.PositionClosePartial(ticket, vol, (ulong)InpDeviationPoints);
-     }
-   if(!done)
-      Log(StringFormat("rollback of %.2f %s failed; the basket stays unbalanced until its next exit", vol, sym));
-  }
-
-//--- opens both legs (gold first); on a second-leg failure the first leg is closed again
-bool OpenBasket(const double vg, const double vi, const int level, const long cycleForComment,
-                double &fillGold, double &fillIndex)
+//--- opens both legs, gold first; the index leg is sized from the gold volume actually filled
+int OpenBasket(const double vg, const int level, const long cycleForComment,
+               double &fillGold, double &fillIndex, double &filledGold, double &filledIndex)
   {
    string comment = StringFormat("GLFX c%I64d L%d", cycleForComment, level);
-   double fvg = 0.0, fvi = 0.0;
-   ulong  og = 0, oi = 0;
-   bool ok = SendBuy(InpGoldSymbol, vg, comment, fillGold, fvg, og);
-   if(ok)
+   ulong  tgk = 0, tik = 0;
+   int    result = GLFX_OPEN_FAILED;
+   if(SendBuy(InpGoldSymbol, vg, comment, fillGold, filledGold, tgk))
      {
-      ok = SendBuy(InpIndexSymbol, vi, comment, fillIndex, fvi, oi);
-      if(!ok)
-         RollbackLeg(InpGoldSymbol, fvg, og);
+      MqlTick ti;
+      double vi = 0.0;
+      if(SymbolInfoTick(InpIndexSymbol, ti))
+         vi = IndexVolumeFor(filledGold, fillGold, ti.ask);
+      if(vi > 0.0 && SendBuy(InpIndexSymbol, vi, comment, fillIndex, filledIndex, tik))
+        {
+         if(filledIndex < vi - 1e-8)
+            Log(StringFormat("index leg filled %.2f of %.2f lots; the basket continues with the filled volume",
+                             filledIndex, vi));
+         result = GLFX_OPEN_OK;
+        }
+      else
+        {
+         // undo the gold leg of this attempt; if that fails too, the whole basket is liquidated
+         result = ClosePosition(tgk, InpGoldSymbol) ? GLFX_OPEN_FAILED : GLFX_OPEN_UNBALANCED;
+        }
      }
-   if(!ok)
+   if(result != GLFX_OPEN_OK)
      {
       g_failedBaskets++;
       g_cooldownUntil = TimeCurrent() + InpRetryCooldownSec;
-      if(!g_lastBasketFailed)
+      if(result == GLFX_OPEN_UNBALANCED)
+         Log(StringFormat("basket at level %d left unbalanced (gold leg could not be undone); liquidating", level));
+      else if(!g_lastBasketFailed)
          Log(StringFormat("basket at level %d not completed; next try after %d s", level, InpRetryCooldownSec));
       g_lastBasketFailed = true;
-      return false;
+      return result;
      }
    g_lastBasketFailed = false;
-   return true;
+   return result;
   }
 
 //+------------------------------------------------------------------+
@@ -566,12 +717,35 @@ void UpdateRiskStats(const Basket &b)
      }
   }
 
-void ResetCycleLogFlags()
+void ResetCycleFlags()
   {
    g_marginLoggedLevel = -1;
    g_maxLevelLogged    = -1;
    g_closeFailLogged   = false;
    g_oneLegLogged      = false;
+   g_nextMarginCheck   = 0;
+   g_nextCloseTry      = 0;
+  }
+
+void StartClosing(const int reason)
+  {
+   g_closing       = true;
+   g_pendingReason = reason;
+   g_nextCloseTry  = 0;
+   GvSet("CLS", (double)reason);
+  }
+
+//--- reads the basket right after a fill: new P/L baseline and risk sample
+void AfterFill()
+  {
+   MqlTick ng, ni;
+   SymbolInfoTick(InpGoldSymbol, ng);
+   SymbolInfoTick(InpIndexSymbol, ni);
+   Basket nb;
+   ReadBasket(nb, ng.bid, ni.bid);
+   g_plAtLastFill = nb.pl;
+   g_needPlInit   = false;
+   UpdateRiskStats(nb);
   }
 
 void EndCycle(const int reason)
@@ -588,7 +762,8 @@ void EndCycle(const int reason)
    if(dur > g_longestCycleSec)
       g_longestCycleSec = dur;
    g_flatSince = now;
-   ClearState();
+   ClearCycleState();
+   GvSet("FLAT", (double)now);
    Log(StringFormat("cycle %I64d end: %s at level %d, result %.2f, balance %.2f",
                     g_cycleId, ExitName(reason), g_level, balance - g_B0, balance));
    if(reason == GLFX_EXIT_STOPOUT || g_stopOut)
@@ -602,16 +777,18 @@ int CheckExit(const Basket &b, const MqlTick &tg, const MqlTick &ti)
   {
    if(b.pl >= InpBasketTPPct / 100.0 * g_B0)
       return GLFX_EXIT_TP;
-   if(InpDivergencePct > 0.0 && b.avgGold > 0.0 && b.avgIndex > 0.0)
+   if(InpDivergencePct <= 0.0)
+      return GLFX_EXIT_NONE;
+   if(b.avgGold > 0.0 && b.avgIndex > 0.0)
      {
       double mg = (tg.bid - b.avgGold)  / b.avgGold  * 100.0;
       double mi = (ti.bid - b.avgIndex) / b.avgIndex * 100.0;
       if((mg >= InpDivergencePct && mi <= -InpDivergencePct) ||
          (mi >= InpDivergencePct && mg <= -InpDivergencePct))
          return GLFX_EXIT_DIVERGENCE;
-      if(g_level >= 1 && b.pl >= 0.0)
-         return GLFX_EXIT_BREAKEVEN;
      }
+   if(g_level >= 1 && b.pl >= 0.0)
+      return GLFX_EXIT_BREAKEVEN;
    return GLFX_EXIT_NONE;
   }
 
@@ -646,10 +823,12 @@ void TryAddition(const Basket &b, const MqlTick &tg, const MqlTick &ti)
    double vi   = IndexVolumeFor(vg, tg.ask, ti.ask);
    if(vg <= 0.0 || vi <= 0.0)
       return;
-   if(!MarginOk(vg, vi, tg.ask, ti.ask))
+   int margin = MarginCheck(vg, vi, tg.ask, ti.ask);
+   if(margin != 1)
      {
+      // rechecked at most once a minute (spec section 2)
       g_nextMarginCheck = now + 60;
-      if(g_marginLoggedLevel != g_level)
+      if(margin == 0 && g_marginLoggedLevel != g_level)
         {
          g_marginLoggedLevel = g_level;
          g_skippedAddsMargin++;
@@ -658,28 +837,32 @@ void TryAddition(const Basket &b, const MqlTick &tg, const MqlTick &ti)
         }
       return;
      }
-   double fg = 0.0, fi = 0.0;
-   if(!OpenBasket(vg, vi, next, g_cycleId, fg, fi))
+   double fg = 0.0, fi = 0.0, vgf = 0.0, vif = 0.0;
+   int res = OpenBasket(vg, next, g_cycleId, fg, fi, vgf, vif);
+   if(res == GLFX_OPEN_FAILED)
       return;
+   if(res == GLFX_OPEN_UNBALANCED)
+     {
+      StartClosing(GLFX_EXIT_INCOMPLETE);
+      return;
+     }
    g_level         = next;
    g_lastFillGold  = fg;
    g_lastFillIndex = fi;
+   g_nextMarginCheck = 0;
    if(g_level > g_maxLevel)
       g_maxLevel = g_level;
-   MqlTick ng, ni;
-   SymbolInfoTick(InpGoldSymbol, ng);
-   SymbolInfoTick(InpIndexSymbol, ni);
-   Basket nb;
-   ReadBasket(nb, ng.bid, ni.bid);
-   g_plAtLastFill = nb.pl;
-   SaveState();
+   AfterFill();
+   SaveCycleState();
    Log(StringFormat("cycle %I64d addition to level %d: gold %.2f @ %.2f, index %.2f @ %.2f, basket P/L %.2f, margin level %.1f%%",
-                    g_cycleId, g_level, vg, fg, vi, fi, nb.pl, AccountInfoDouble(ACCOUNT_MARGIN_LEVEL)));
+                    g_cycleId, g_level, vgf, fg, vif, fi, g_plAtLastFill, AccountInfoDouble(ACCOUNT_MARGIN_LEVEL)));
   }
 
 void TryEntry(const MqlTick &tg, const MqlTick &ti)
   {
    datetime now = TimeCurrent();
+   if(InpMode == GLFX_MODE_BUY_HOLD && g_bhDone)
+      return;
    if(now - g_flatSince < InpRestartDelaySec || now < g_cooldownUntil || InRolloverBlock())
       return;
    if(!TradingAllowedNow())
@@ -688,21 +871,23 @@ void TryEntry(const MqlTick &tg, const MqlTick &ti)
    double vi = IndexVolumeFor(vg, tg.ask, ti.ask);
    if(vg <= 0.0 || vi <= 0.0)
       return;
-   if(!MarginOk(vg, vi, tg.ask, ti.ask))
+   int margin = MarginCheck(vg, vi, tg.ask, ti.ask);
+   if(margin != 1)
      {
-      if(!g_baseMarginLogged)
+      if(margin == 0 && !g_baseMarginLogged)
         {
          Log(StringFormat("cannot open the base basket (gold %.2f + index %.2f): not enough free margin; idle while this lasts",
                           vg, vi));
          g_baseMarginLogged = true;
         }
-      g_nextEntryCheck = now + 60;
+      g_nextEntryCheck = now + 60;   // rechecked at most once a minute (spec section 2)
       return;
      }
    g_baseMarginLogged = false;
    double b0 = AccountInfoDouble(ACCOUNT_BALANCE);
-   double fg = 0.0, fi = 0.0;
-   if(!OpenBasket(vg, vi, 0, g_cycleId + 1, fg, fi))
+   double fg = 0.0, fi = 0.0, vgf = 0.0, vif = 0.0;
+   int res = OpenBasket(vg, 0, g_cycleId + 1, fg, fi, vgf, vif);
+   if(res == GLFX_OPEN_FAILED)
       return;
    g_cycleId++;
    g_inCycle       = true;
@@ -711,18 +896,24 @@ void TryEntry(const MqlTick &tg, const MqlTick &ti)
    g_cycleStart    = now;
    g_lastFillGold  = fg;
    g_lastFillIndex = fi;
-   ResetCycleLogFlags();
-   MqlTick ng, ni;
-   SymbolInfoTick(InpGoldSymbol, ng);
-   SymbolInfoTick(InpIndexSymbol, ni);
-   Basket nb;
-   ReadBasket(nb, ng.bid, ni.bid);
-   g_plAtLastFill = nb.pl;
-   g_needPlInit   = false;
-   SaveState();
+   ResetCycleFlags();
+   if(res == GLFX_OPEN_UNBALANCED)
+     {
+      SaveCycleState();
+      StartClosing(GLFX_EXIT_INCOMPLETE);
+      return;
+     }
+   g_basketsOpened++;
+   if(InpMode == GLFX_MODE_BUY_HOLD)
+     {
+      g_bhDone = true;
+      GvSet("BH", 1.0);
+     }
+   AfterFill();
+   SaveCycleState();
    Log(StringFormat("cycle %I64d start (%s): gold %.2f @ %.2f, index %.2f @ %.2f, B0 %.2f",
                     g_cycleId, InpMode == GLFX_MODE_BUY_HOLD ? "buy and hold" : "martingale",
-                    vg, fg, vi, fi, g_B0));
+                    vgf, fg, vif, fi, g_B0));
   }
 
 void ManageCycle(const MqlTick &tg, const MqlTick &ti)
@@ -742,11 +933,7 @@ void ManageCycle(const MqlTick &tg, const MqlTick &ti)
      }
    UpdateRiskStats(b);
    if(g_stopOut && !g_closing)
-     {
-      // a stop-out closed part of the basket: close the rest and stop
-      g_closing       = true;
-      g_pendingReason = GLFX_EXIT_STOPOUT;
-     }
+      StartClosing(GLFX_EXIT_STOPOUT);   // a stop-out closed part of the basket: close the rest and stop
    if(!g_closing)
      {
       if(InpMode == GLFX_MODE_BUY_HOLD)
@@ -762,17 +949,22 @@ void ManageCycle(const MqlTick &tg, const MqlTick &ti)
          TryAddition(b, tg, ti);
          return;
         }
-      g_closing       = true;
-      g_pendingReason = reason;
+      StartClosing(reason);
       Log(StringFormat("cycle %I64d exit signal %s at level %d: basket P/L %.2f",
                        g_cycleId, ExitName(reason), g_level, b.pl));
      }
+   if(TimeCurrent() < g_nextCloseTry)
+      return;
    if(CloseAll())
+     {
       EndCycle(g_pendingReason);
-   else if(!g_closeFailLogged)
+      return;
+     }
+   g_nextCloseTry = TimeCurrent() + MathMax(InpRetryCooldownSec, 5);
+   if(!g_closeFailLogged)
      {
       g_closeFailLogged = true;
-      Log(StringFormat("cycle %I64d: not every position closed yet; retrying on the next ticks", g_cycleId));
+      Log(StringFormat("cycle %I64d: not every position closed; retrying every %d s", g_cycleId, MathMax(InpRetryCooldownSec, 5)));
      }
   }
 
@@ -788,42 +980,31 @@ int OnInit()
       InpCommissionIndexPerLotSide < 0.0 || InpMaxQuoteAgeSec <= 0 || InpRolloverBlockMin < 0 ||
       InpRolloverBlockMin >= 720 || InpDeviationPoints < 0 || InpMaxRetries < 1 || InpRetryDelayMs < 0 ||
       InpRetryCooldownSec < 0 || InpMaxLogLines < 0)
-     {
-      Print("GLFX init failed: an input is out of range (see docs/spec.md section 5)");
-      return INIT_PARAMETERS_INCORRECT;
-     }
+      return InitFail("an input is out of range (see docs/spec.md section 5)", INIT_PARAMETERS_INCORRECT);
    bool custom = false;
    if(!SymbolExist(InpGoldSymbol, custom) || !SymbolExist(InpIndexSymbol, custom))
-     {
-      Print("GLFX init failed: symbol not found: ", InpGoldSymbol, " / ", InpIndexSymbol);
-      return INIT_FAILED;
-     }
+      return InitFail("symbol not found: " + InpGoldSymbol + " / " + InpIndexSymbol, INIT_FAILED);
    if(!SymbolSelect(InpGoldSymbol, true) || !SymbolSelect(InpIndexSymbol, true))
+      return InitFail("cannot select " + InpGoldSymbol + " / " + InpIndexSymbol + " in Market Watch", INIT_FAILED);
+   string syms[] = {InpGoldSymbol, InpIndexSymbol};
+   for(int i = 0; i < 2; i++)
      {
-      Print("GLFX init failed: cannot select ", InpGoldSymbol, " / ", InpIndexSymbol, " in Market Watch");
-      return INIT_FAILED;
+      if(SymbolInfoDouble(syms[i], SYMBOL_VOLUME_STEP) <= 0.0 || SymbolInfoDouble(syms[i], SYMBOL_TRADE_TICK_SIZE) <= 0.0)
+         return InitFail("invalid contract specification (volume step or tick size) on " + syms[i], INIT_FAILED);
+      if(!SymbolBuyable(syms[i]))
+         return InitFail("buying is not allowed on " + syms[i], INIT_FAILED);
+      if((SymbolInfoInteger(syms[i], SYMBOL_ORDER_MODE) & SYMBOL_ORDER_MARKET) == 0)
+         return InitFail("market orders are not allowed on " + syms[i], INIT_FAILED);
      }
-   if(SymbolInfoDouble(InpGoldSymbol, SYMBOL_VOLUME_STEP) <= 0.0 || SymbolInfoDouble(InpIndexSymbol, SYMBOL_VOLUME_STEP) <= 0.0 ||
-      SymbolInfoDouble(InpGoldSymbol, SYMBOL_TRADE_TICK_SIZE) <= 0.0 || SymbolInfoDouble(InpIndexSymbol, SYMBOL_TRADE_TICK_SIZE) <= 0.0)
-     {
-      Print("GLFX init failed: invalid contract specification (volume step or tick size) on ", InpGoldSymbol, " / ", InpIndexSymbol);
-      return INIT_FAILED;
-     }
-   ENUM_ACCOUNT_MARGIN_MODE mm = (ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE);
-   if(mm == ACCOUNT_MARGIN_MODE_EXCHANGE)
-     {
-      Print("GLFX init failed: exchange accounts are not supported; use a retail hedging or netting account");
-      return INIT_FAILED;
-     }
+   if((ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
+      return InitFail("a retail hedging account is required (netting and exchange accounts are not supported)", INIT_FAILED);
+   if(AccountInfoInteger(ACCOUNT_FIFO_CLOSE))
+      return InitFail("FIFO-close accounts are not supported (an addition could not be undone)", INIT_FAILED);
    if(!AccountInfoInteger(ACCOUNT_TRADE_ALLOWED) || !AccountInfoInteger(ACCOUNT_TRADE_EXPERT))
-     {
-      Print("GLFX init failed: trading by Expert Advisors is not allowed on this account");
-      return INIT_FAILED;
-     }
+      return InitFail("trading by Expert Advisors is not allowed on this account", INIT_FAILED);
    if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) || !MQLInfoInteger(MQL_TRADE_ALLOWED))
-      Print("GLFX warning: algorithmic trading is switched off in the terminal; the EA will not trade until it is on");
+      return InitFail("algorithmic trading is switched off in the terminal or for this EA", INIT_FAILED);
 
-   g_isNetting = (mm == ACCOUNT_MARGIN_MODE_RETAIL_NETTING);
    g_trade.SetExpertMagicNumber((ulong)InpMagic);
    g_trade.SetDeviationInPoints((ulong)InpDeviationPoints);
    g_trade.SetAsyncMode(false);
@@ -831,33 +1012,42 @@ int OnInit()
    g_trade.LogLevel(LOG_LEVEL_NO);   // CTrade prints nothing; the EA logs its own bounded events
 
    ArrayInitialize(g_exitCount, 0);
-   g_gvPrefix = "GLFX." + IntegerToString(InpMagic) + ".";
+   g_gvPrefix = StringFormat("GLFX.%I64d.%I64d.%s.%s.", AccountInfoInteger(ACCOUNT_LOGIN), InpMagic,
+                             InpGoldSymbol, InpIndexSymbol);
    RestoreState();
 
-   Log(StringFormat("start: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
-                    "TP %.2f%%, divergence %.2f%%, max levels %d, %s account",
+   Log(StringFormat("start v1.01: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
+                    "TP %.2f%%, divergence %.2f%%, max levels %d",
                     (int)InpMode, InpGoldSymbol, InpIndexSymbol, InpGoldWeightPct, InpBaseGoldLots, InpMultiplier,
-                    (int)InpAddTriggerMode, InpAddTriggerPct, InpBasketTPPct, InpDivergencePct, InpMaxLevels,
-                    g_isNetting ? "netting" : "hedging"));
+                    (int)InpAddTriggerMode, InpAddTriggerPct, InpBasketTPPct, InpDivergencePct, InpMaxLevels));
    return INIT_SUCCEEDED;
   }
 
+//--- summary for single runs (MT5 does not print from optimisation passes; there OnTester carries the answer)
 void OnDeinit(const int reason)
   {
-   PrintFormat("GLFX SUMMARY mode=%d cycles=%I64d take_profit=%I64d divergence_cut=%I64d breakeven=%I64d stop_out=%I64d "
-               "closed_externally=%I64d max_level=%d max_exposure=%.2fx min_margin_level=%.1f%% skipped_adds_margin=%I64d "
-               "failed_baskets=%I64d longest_cycle_days=%.1f stop_out_seen=%s halted=%s open_cycle=%s balance=%.2f log_lines=%d",
-               (int)InpMode, g_cyclesDone, g_exitCount[GLFX_EXIT_TP], g_exitCount[GLFX_EXIT_DIVERGENCE],
+   double testerMinMargin = MQLInfoInteger(MQL_TESTER) ? TesterStatistics(STAT_MIN_MARGINLEVEL) : 0.0;
+   PrintFormat("GLFX SUMMARY mode=%d baskets=%I64d cycles=%I64d take_profit=%I64d divergence_cut=%I64d breakeven=%I64d "
+               "stop_out=%I64d closed_externally=%I64d incomplete_basket=%I64d max_level=%d max_exposure=%.2fx "
+               "min_margin_level=%.1f%% tester_min_margin_level=%.1f%% skipped_adds_margin=%I64d failed_baskets=%I64d "
+               "longest_cycle_days=%.1f stop_out_seen=%s halted=%s open_cycle=%s balance=%.2f log_lines=%d",
+               (int)InpMode, g_basketsOpened, g_cyclesDone, g_exitCount[GLFX_EXIT_TP], g_exitCount[GLFX_EXIT_DIVERGENCE],
                g_exitCount[GLFX_EXIT_BREAKEVEN], g_exitCount[GLFX_EXIT_STOPOUT], g_exitCount[GLFX_EXIT_EXTERNAL],
-               g_maxLevel, g_maxExposure, g_minMarginLevel, g_skippedAddsMargin, g_failedBaskets,
-               g_longestCycleSec / 86400.0, g_stopOut ? "yes" : "no", g_halted ? "yes" : "no",
-               g_inCycle ? "yes" : "no", AccountInfoDouble(ACCOUNT_BALANCE), g_logLines);
+               g_exitCount[GLFX_EXIT_INCOMPLETE], g_maxLevel, g_maxExposure, g_minMarginLevel, testerMinMargin,
+               g_skippedAddsMargin, g_failedBaskets, g_longestCycleSec / 86400.0, g_stopOut ? "yes" : "no",
+               g_halted ? "yes" : "no", g_inCycle ? "yes" : "no", AccountInfoDouble(ACCOUNT_BALANCE), g_logLines);
   }
 
 void OnTick()
   {
    if(g_halted)
       return;
+   if(g_stopOut && !g_inCycle)
+     {
+      g_halted = true;
+      Log("stop-out recorded while flat: the EA stops trading for the rest of the run");
+      return;
+     }
    if(!g_inCycle && TimeCurrent() < g_nextEntryCheck)
       return;
    MqlTick tg, ti;
@@ -878,26 +1068,18 @@ void OnTradeTransaction(const MqlTradeTransaction &trans, const MqlTradeRequest 
    if(HistoryDealGetInteger(trans.deal, DEAL_REASON) == DEAL_REASON_SO && !g_stopOut)
      {
       g_stopOut = true;
+      GvSet("SO", 1.0);
       Log(StringFormat("stop-out deal #%I64u on %s", trans.deal, HistoryDealGetString(trans.deal, DEAL_SYMBOL)));
      }
   }
 
-//--- net profit / maximum equity drawdown; -100 if any stop-out happened (spec section 6)
+//--- -100 if any stop-out happened; -10 if no basket was ever opened; otherwise net profit / maximum equity drawdown
 double OnTester()
   {
-   bool stopOut = g_stopOut;
-   if(!stopOut && HistorySelect(0, TimeCurrent()))
-     {
-      int n = HistoryDealsTotal();
-      for(int i = 0; i < n && !stopOut; i++)
-        {
-         ulong deal = HistoryDealGetTicket(i);
-         if(deal > 0 && HistoryDealGetInteger(deal, DEAL_REASON) == DEAL_REASON_SO)
-            stopOut = true;
-        }
-     }
-   if(stopOut)
+   if(g_stopOut || StopOutInHistory(0))
       return -100.0;
+   if(g_basketsOpened == 0)
+      return -10.0;
    double net = TesterStatistics(STAT_PROFIT);
    double dd  = TesterStatistics(STAT_EQUITY_DD);
    if(dd <= 0.0)

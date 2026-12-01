@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.5 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.6 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -12,7 +12,7 @@ Version 0.5 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5
 | Level | 0 = the initial entry; each addition raises the level by 1 |
 | B0 | `ACCOUNT_BALANCE` at the moment the cycle's first entry is sent |
 | Notional per lot | `price / SYMBOL_TRADE_TICK_SIZE * SYMBOL_TRADE_TICK_VALUE`, read from the symbol at run time (works for any contract size and account currency) |
-| Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
+| Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` (account currency, USD in this study) × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
 | Leg move % | `(Bid - volume-weighted average entry price) / average entry price × 100` |
 
 ## 2. Trading rules (mode 0, martingale)
@@ -43,18 +43,21 @@ and the breakeven exit off, and the EA then holds until the take profit or the b
 
 Addition volume: gold = base volume × `InpMultiplier`^(n+1), rounded to the nearest step. Index leg sized as at entry
 (equal notional at current prices). Before sending, the EA checks the margin of both orders (`OrderCalcMargin` against
-free margin). If the margin is not there, the addition is skipped and logged once per level: this is the "nothing
+free margin). If the margin is not there, the addition is skipped, logged once per level and rechecked at most once a
+minute (a wiped-out basket can sit for months at its last level; a check on every tick would slow the optimisation): this is the "nothing
 left to double with" state. `InpMaxLevels = 0` means no limit (the base test); a positive value caps the level.
 
 **No stop loss** in the base version. The broker's stop-out (the margin level set for the account; the tester applies it too) is the only forced end.
 When even the base basket can no longer be opened, the EA logs it and stays idle. After a stop-out deal the EA closes
-what is left of the basket and stops trading for the rest of the run, so nothing after a wipe-out is mistaken for a
-recovery.
+what is left of the basket and stops trading for the rest of the run (also when the stop-out happens while it is flat), so nothing after a
+wipe-out is mistaken for a recovery.
 
-**Incomplete basket.** Legs are sent gold first, then index, each with at most `InpMaxRetries` attempts
+**Incomplete basket.** Legs are sent gold first, then index (sized from the gold volume actually filled), each with at most `InpMaxRetries` attempts
 `InpRetryDelayMs` apart (requote, price changed, off quotes; every attempt logged). If the second leg still fails, the
 first leg of that entry or addition is closed at market, the level is not raised, and the EA waits
-`InpRetryCooldownSec` before trying again.
+`InpRetryCooldownSec` before trying again. If that first leg cannot be closed either, the whole basket is liquidated
+(exit reason `incomplete_basket`). After a reported failure the EA checks its positions, so an order that executed
+anyway counts as filled.
 
 ## 3. Position size
 
@@ -109,8 +112,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 ## 6. Engineering rules (demo- and live-ready)
 
 - No tester-only lock; identical trading logic in the tester and on an account. `OnInit` checks that trading is
-  allowed, both symbols exist and are selected, and the account is retail hedging or netting (exchange accounts are refused); it fails with a clear message
-  otherwise. On a netting account an addition enlarges the single position per symbol.
+  allowed, both symbols exist and are selected, algorithmic trading is on, both symbols accept market buy orders, and the account is retail hedging without FIFO
+  close; it fails with a clear message otherwise.
 - Filling mode taken from `SYMBOL_FILLING_MODE`; prices normalised to `SYMBOL_DIGITS`; return codes handled with
   bounded retries.
 - State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
@@ -126,7 +129,9 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
     `Print` and file call against these rules.
 - `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
   margin level, additions skipped for margin.
-- `OnTester` returns net profit / maximum equity drawdown, and **−100 if any stop-out deal occurred** (the ratio itself is never
+- MT5 prints nothing from optimisation passes, so in an optimisation the per-pass answer is the `OnTester` value.
+- `OnTester` returns net profit / maximum equity drawdown, **−10 if no basket was ever opened**, and **−100 if any
+  stop-out deal occurred** (the ratio itself is never
   below −1, because a final loss cannot exceed the maximum drawdown), so every row of
   the optimisation table says whether that parameter set wiped out the account.
 
@@ -159,7 +164,7 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 c
 
 ### Family rule (fixed now, before any map is seen)
 
-1. A grid point **qualifies** if, in all three selection maps, it has no stop-out (`OnTester` > −100), and in at least
+1. A grid point **qualifies** if, in all three selection maps, it has no stop-out and traded (`OnTester` > −10), and in at least
    two of the three blocks its net profit / maximum equity drawdown is higher than that of buy and hold in the same
    block (the same ratio, computed by the EA in mode 1).
 2. A qualifying point is a **plateau centre** if every direct neighbour in the grid (one step up or down in one input,
