@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.8 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.9 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -160,20 +160,21 @@ dropped after the fact: 2026 (a gold bubble and its burst) stays in, as a checki
 | Step | Period | What | MT5 jobs |
 |---|---|---|---|
 | 0. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script; time per pass and log size measured | 3 backtests |
-| 1. Selection maps | S1 2013-03-01..2014-12-31, S2 2016-01-01..2018-12-31, S3 2020-01-01..2022-12-31 | One native full-grid optimisation per block (grid below); the top row of each re-run as a backtest and matched to the cent; buy and hold per block | 3 optimisations (1,800 passes) + 6 backtests |
+| 1. Selection maps | S1 2013-10-16..2014-12-31, S2 2016-01-01..2018-12-31, S3 2020-01-01..2022-12-31 | One native full-grid optimisation per block (grid below); the top row of each re-run as a backtest and matched to the cent; buy and hold per block | 3 optimisations (3 × 1,320 passes) + 6 backtests |
 | 2. Families | - | Chosen by the rule below and committed to this repository **before** step 3 or step 4 is ordered | - |
 | 3. Checking blocks (H2) | C1 2015, C2 2019, C3 2023-01-01..2025-12-31, C4 2026-01-01..2026-10-09 (end of the US500 data) | Each family and buy and hold, one backtest per block | about 16 backtests |
-| 4. Full history (H1) | 2013-03-01..2026-10-09, one continuous run | The same 600-point map; each family and buy and hold re-run on the full period; each family at 1,000 USD as a control | 1 optimisation (600 passes) + about 8 backtests |
+| 4. Full history (H1) | 2013-10-16..2026-10-09, one continuous run | The same 1,320-point map; each family and buy and hold re-run on the full period; each family at 1,000 USD as a control | 1 optimisation (1,320 passes) + about 8 backtests |
 
-Grid (5 × 2 × 5 × 4 × 3 = 600 points), everything else at the defaults of §5:
+Grid (5 × 2 × 11 × 4 × 3 = 1,320 points), everything else at the defaults of §5. The native MT5 optimiser takes
+only evenly spaced ranges (start, step, stop), so every axis has a constant step:
 
 | Input | Values |
 |---|---|
-| `InpMultiplier` | 1.0, 1.25, 1.5, 1.75, 2.0 |
-| `InpAddTriggerMode` | 0, 1 |
-| `InpAddTriggerPct` | 2, 3, 5, 8, 12 |
-| `InpBasketTPPct` | 0.5, 1, 2, 4 |
-| `InpDivergencePct` | 0 (off), 3, 5 |
+| `InpMultiplier` | 1.0 to 2.0, step 0.25 (5 values) |
+| `InpAddTriggerMode` | 0 to 1 (2 values) |
+| `InpAddTriggerPct` | 2 to 12, step 1 (11 values) |
+| `InpBasketTPPct` | 1 to 4, step 1 (4 values) |
+| `InpDivergencePct` | 0 to 6, step 3: off, 3%, 6% (3 values) |
 
 Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, financing per [costs.md](costs.md)
 (MT5 swap as annual interest on the current price, block rate = average federal funds rate + broker markup), M1 chart on `XAUUSD_2` with
@@ -193,7 +194,7 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, fina
 
 ### Answers
 
-- **H1:** the share of the 600 parameter sets that end in a stop-out on the full continuous history (step 4), shown
+- **H1:** the share of the 1,320 parameter sets that end in a stop-out on the full continuous history (step 4), shown
   next to the same share in each selection block.
 - **H2:** the families against buy and hold in the four checking blocks (step 3) and on the full history, in the
   three cost variants of the README.
@@ -201,11 +202,10 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, fina
 ## 8. Decisions and budget
 
 Decided by Piotr: fixed 0.01 gold lot (money management only after an edge), no monthly-purchase benchmark, breakeven
-exit tied to the param1 switch, the 600-point grid, interleaved selection and checking blocks with 2026 kept, a
+exit tied to the param1 switch, the 1,320-point grid with even steps (1 Dec 2026; replaces an uneven 600-point grid the optimiser cannot run), interleaved selection and checking blocks with 2026 kept, a
 full-history map for H1.
 
-Budget: 2,400 optimisation passes and about 33 single backtests. Run time depends on passes × years: about 14,300
-pass-years (3 × 600 × 3 years + 600 × about 14.9 years), roughly 1.6 times the earlier two-period plan.
-Estimate before measurement: 2-4 minutes per pass-year on one agent, 22 local agents, so **about 4-7 days of MT5 time** in total. The time per pass and the
-memory use of 22 agents (15 GB RAM, each holding the ticks of two symbols) are measured in step 0 and on the first map;
-the plan is revised if they are far off.
+Budget: 5,280 optimisation passes (4 maps × 1,320) and about 33 single backtests. Measured in step 0: about 2-3
+minutes per year of data per pass on one agent. With 22 local agents about 7-8 hours per 3-year selection map and
+about 35 hours for the full-history map, **about 2.5 days of MT5 time** in total. The memory use of 22 agents (15 GB
+RAM, each holding the ticks of two symbols) is checked on the first map and the plan revised if it limits the agents.

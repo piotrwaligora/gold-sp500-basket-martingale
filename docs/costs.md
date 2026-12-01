@@ -42,14 +42,14 @@ tester's equity, drawdown and stop-out. Each run uses the average benchmark rate
 | Block | Period | Fed funds average | Gold long, % per year | US500 long, % per year |
 |---|---|---|---|---|
 | Diagnostic D1 | 2018-01-15..2018-03-31 | 1.45 | 2.37 | 4.06 |
-| S1 | 2013-03-01..2014-12-31 | 0.09 | 1.00 | 2.69 |
+| S1 | 2013-10-16..2014-12-31 | 0.09 | 1.00 | 2.69 |
 | C1 | 2015 | 0.13 | 1.05 | 2.74 |
 | S2 | 2016-2018 | 1.08 | 1.99 | 3.68 |
 | C2 | 2019 | 2.16 | 3.07 | 4.76 |
 | S3 | 2020-2022 | 0.71 | 1.63 | 3.32 |
 | C3 | 2023-2025 | 4.79 | 5.71 | 7.40 |
 | C4 | 2026-01-01..2026-10-09 | 3.65 | 4.57 | 6.26 |
-| Full history | 2013-03-01..2026-10-09 | 1.84 | 2.75 | 4.44 |
+| Full history | 2013-10-16..2026-10-09 | 1.92 | 2.83 | 4.52 |
 
 The full-history run (H1) needs one rate; it gets the 2012-2026 average. **The report adds a variant with the exact
 daily rate**, computed from the deal list (lots × notional × (federal funds rate of that day + markup) / 360), so the
@@ -89,8 +89,10 @@ time, median of all ticks:
 
 **Data defect: US500 has a zero spread (bid = ask) from February 2012 to February 2013**, with very few ticks a day
 (about 3-4 thousand against 40 thousand later). Trading the index there is free, which would flatter every strategy.
-Fix (approved by Piotr, 1 Dec 2026): the study starts on 2013-03-01 (S1 = 2013-03-01..2014-12-31, full history from
-2013-03-01).
+Fix (approved by Piotr, 1 Dec 2026): the study starts after this period. AI Factory also refuses any period with an
+unexplained gap of 24 hours or more in the source ticks; the last US500 gaps are 2013-03-25 (41 h), 2013-08-26 (25 h)
+and 2013-10-11..15 (76 h, until 03:00 UTC on the 15th). The study therefore starts on **2013-10-16** (S1 = 2013-10-16..2014-12-31, full history
+from 2013-10-16); there is no gap after that date in either symbol.
 
 These are Dukascopy spreads, not Tickmill's; the live Tickmill spread can be compared in the MT5 symbol window.
 
