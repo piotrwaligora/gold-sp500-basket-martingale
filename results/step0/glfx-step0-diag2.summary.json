@@ -1,0 +1,84 @@
+{
+  "order_id": "glfx-step0-diag2",
+  "runs": [
+    {
+      "name": "D2-2018Q4",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "cf6e12fc-2885-4e91-964f-6bcb956a8cae",
+      "job_id": "b3d741666690413e97e8350d108e7371",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 16 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −36,06 zamiast swapu testera −35,68"
+      ],
+      "trades": 16,
+      "places": 2,
+      "variants": {
+        "spread": "85.62",
+        "spread + prowizja": "81.720",
+        "spread + prowizja + swap testera": "46.040",
+        "spread + prowizja + finansowanie historyczne": "45.660"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2018": {
+          "spread": "85.62",
+          "spread + prowizja": "81.720",
+          "spread + prowizja + swap testera": "46.040",
+          "spread + prowizja + finansowanie historyczne": "45.660"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {
+    "base": {
+      "years": {
+        "2018": {
+          "runs": [
+            "D2-2018Q4"
+          ],
+          "in_sample": "",
+          "full": false,
+          "variants": {
+            "spread": "85.62",
+            "spread + prowizja": "81.720",
+            "spread + prowizja + swap testera": "46.040",
+            "spread + prowizja + finansowanie historyczne": "45.660"
+          }
+        }
+      },
+      "out_of_sample_years": 1,
+      "out_of_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "in_sample_years": 0,
+      "in_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "out_of_sample_evaluable": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "in_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}

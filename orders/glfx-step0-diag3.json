@@ -1,0 +1,70 @@
+{
+  "order_id": "glfx-step0-diag3",
+  "note": "greenLabFx study #1, step 0 diagnostic run D3-2020FebApr (2020-02-01..2020-04-30), small 1% addition trigger so additions fire. Financing per docs/costs.md: swap mode 5 (annual interest on the current price), XAUUSD_2 -1.66/-0.16, USA_500_Index_2 -3.35/-1.85 (long/short), set and verified by GLFX_SetSwap before the run. Factory project greenlabfx_gold_sp500 at folder greenLabFx-gold-sp500-basket-martingale (checker matches the folder).",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "097c018",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketTPPct": 1.0,
+    "InpDivergencePct": 3.0,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000
+  },
+  "runs": [
+    {
+      "name": "D3-2020FebApr",
+      "kind": "backtest",
+      "from": "2020-02-01",
+      "to": "2020-04-30"
+    }
+  ],
+  "financing": {
+    "swap_mode": 5,
+    "rate_series": "data/fred/DFF.csv",
+    "rate_series_sha256": "65bffaeafa0de1aa426ec8247654084f3d228eeb3660a639127be9661d17837f",
+    "symbols": {
+      "XAUUSD_2": {
+        "long": -1.66,
+        "short": -0.16,
+        "markup": 0.91
+      },
+      "USA_500_Index_2": {
+        "long": -3.35,
+        "short": -1.85,
+        "markup": 2.6
+      }
+    }
+  }
+}
