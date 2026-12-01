@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.1 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.2 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -55,18 +55,20 @@ first leg of that entry or addition is closed at market, the level is not raised
 
 ## 3. Position size
 
-- `InpSizingMode = 0` (fixed): gold base volume = `InpBaseGoldLots`.
-- `InpSizingMode = 1` (balance): gold base notional = `InpBaseExposurePct` % × B0 × `InpGoldWeightPct` %. At
-  10,000 USD and 80%, that is 4,000 USD of gold, about 0.01 lot at a gold price of 4,000 USD.
+Gold base volume = `InpBaseGoldLots` (0.01 lot in this study: the smallest tradable basket). The index leg is sized
+to equal notional (§2).
+
+Money management (position size scaled with the account balance) is **deliberately out of scope** in this study:
+fixed volumes isolate the effect of the martingale itself. It will be added only if H1 and H2 hold, before any demo.
 
 Volumes are rounded to `SYMBOL_VOLUME_STEP` and clamped to `SYMBOL_VOLUME_MIN` / `SYMBOL_VOLUME_MAX`. When rounding
 up to the minimum volume makes the exposure larger than requested, the EA logs a warning with the actual exposure.
 
-## 4. Benchmarks (same EA, same costs)
+## 4. Benchmark (same EA, same costs)
 
-- `InpMode = 1` (buy and hold): the base basket bought once at the first possible moment, held to the end of the test.
-- `InpMode = 2` (monthly purchases): the base basket bought at the start and again on the first trading day of each
-  month, while the margin allows (see open question 2).
+`InpMode = 1` (buy and hold): the base basket bought once at the first possible moment, held to the end of the test.
+A monthly-purchase variant was considered and dropped: the tester cannot add new cash, so monthly purchases from the
+same deposit would only add leverage.
 
 `InpIncludeSwap` (default `true`) keeps swap in the basket P/L, as on a real account. The cost variants of §6 remove
 it afterwards from the deal list for the report.
@@ -77,13 +79,11 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `InpMode` | enum | 0 | 0 martingale, 1 buy and hold, 2 monthly purchases |
+| `InpMode` | enum | 0 | 0 martingale, 1 buy and hold |
 | `InpGoldSymbol` | string | `XAUUSD_2` | Gold symbol (`XAUUSD` on a broker account) |
 | `InpIndexSymbol` | string | `USA_500_Index_2` | Index symbol (`US500` on a broker account) |
 | `InpGoldWeightPct` | double | 50 | Gold share of the basket by value |
-| `InpSizingMode` | enum | 1 | 0 fixed lots, 1 % of balance |
-| `InpBaseGoldLots` | double | 0.01 | Gold base volume, sizing mode 0 |
-| `InpBaseExposurePct` | double | 80 | Base basket notional as % of B0, sizing mode 1 |
+| `InpBaseGoldLots` | double | 0.01 | Gold base volume |
 | `InpMultiplier` | double | 2.0 | Volume multiplier per addition (param2) |
 | `InpAddTriggerMode` | enum | 0 | 0 basket loss % of B0, 1 average price drop % (param4 mode) |
 | `InpAddTriggerPct` | double | 5 | Addition trigger (param4) |
@@ -124,7 +124,7 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | D. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script | 3 backtests |
 | A. Parameter map | 2012-01-02..2018-12-31 | Native full-grid optimisation, grid below | 1 optimisation |
 | A'. Winner re-run | same | Best row re-run as a backtest, must match to the cent | 1 backtest |
-| A''. Benchmarks | same | Modes 1 and 2 | 2 backtests |
+| A''. Benchmark | same | Mode 1 (buy and hold) | 1 backtest |
 | Control | same | Winner at 1,000 USD | 1 backtest |
 
 Stage A grid (108 passes), everything else at the defaults of §5:
@@ -142,12 +142,18 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 c
 chosen parameter families from stage A. The run time per pass is measured on the first diagnostic run before the grid
 is ordered; if the grid would take more than about 12 hours, it is reduced first.
 
-## 8. Open questions for Piotr
+## 8. Decisions and open question
 
-1. **Sizing:** % of balance (default here: grows and shrinks with the account, works at 1,000 and 10,000 USD, meets
-   the live-trading rule of sizing from balance) or a fixed 0.01 gold lot (the original idea)?
-2. **Monthly purchases without new money:** the tester cannot add cash without balance operations, which our tooling
-   cannot evaluate. Monthly purchases from the same 10,000 USD therefore add leverage every month. Proposal: lump-sum
-   buy and hold is the main benchmark, the monthly variant is shown for illustration only.
-3. **Breakeven exit tied to `InpCutEnabled`** (as described by Piotr), or a separate switch? A separate switch doubles
-   the grid.
+Decided by Piotr: fixed 0.01 gold lot (money management only after an edge), no monthly-purchase benchmark.
+
+Open: **is the breakeven exit tied to `InpCutEnabled`** (as described by Piotr) or a separate switch? MT5 runs the
+full Cartesian product of the grid, so every extra switch doubles the number of passes.
+
+Run-time estimate (to be replaced by the time measured on the first diagnostic run): about 15-30 minutes per pass
+for 7 years of real ticks on two symbols, 3 local tester agents, so about 7 minutes of wall time per pass.
+
+| Grid | Passes | Wall time |
+|---|---|---|
+| Stage A as in §7 (divergence fixed at 4%, breakeven tied to the cut switch) | 108 | about 12 h (9-18 h) |
+| + separate breakeven switch | 216 | about 24 h |
+| + divergence 3 / 4 / 6% | 324 | about 36 h |

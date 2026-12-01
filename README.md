@@ -1,4 +1,6 @@
-# Gold + S&P 500 Basket Martingale
+# greenLabFx: Gold + S&P 500 Basket Martingale
+
+A **greenLabFx** research project by greenLab: forex and CFD strategy research, done in the open.
 
 **Can diversification save a martingale?** This is an open, reproducible study of a buy-only martingale on a
 50/50 basket of gold (XAUUSD) and the S&P 500 index (US500). We backtest it in the MetaTrader 5 strategy tester on
@@ -66,7 +68,8 @@ base version: that is exactly what H1 tests. Full rules and parameters: [docs/sp
 | Period | 2012-01-02 to the end of the available data (index data before 2012 is incomplete) |
 | Account | 10,000 USD for the main runs, one 1,000 USD control run, leverage 1:30 |
 | Costs | Spread from the tick data; commission as on a Tickmill Raw account (3 USD per lot per side on gold, 0 on indices); tester swap |
-| Benchmarks | Buy-and-hold of the same 50/50 basket: lump sum, and a monthly-purchase variant |
+| Position size | Fixed: 0.01 lot of gold plus the equal-value index leg, multiplied on each addition. No money management in this study, so the martingale itself is what is measured |
+| Benchmark | Buy-and-hold of the same 50/50 basket, bought once with the same base volume |
 
 Every result is reported in three cost variants built from the deal list: spread only, spread + commission, and
 spread + commission + tester swap. **A configuration that is profitable only on spread is rejected.** The tester
@@ -83,7 +86,7 @@ applies today's swap rates to every past year, so the swap variant is a stress s
    cent. This gives the deal list, costs and year-by-year results.
 4. **Families, not peaks.** We choose stable parameter regions (plateaus), not a single best point.
 5. **2019-2022, then 2023 to the end of the data**, on parameters fixed beforehand.
-6. **Benchmarks** on every period, under the same costs.
+6. **Benchmark** on every period, under the same costs.
 
 Outcome labels: **EDGE** (confirmed on data not used for selection, robust to realistic costs), **NO EDGE**
 (correctly tested variants show no advantage), **INCONCLUSIVE** (insufficient or incomplete evidence),
@@ -123,7 +126,7 @@ experiment-ledger.csv        every MT5 run: order, task id, status, verdict
 
 ## Licence
 
-Copyright (c) 2026 Piotr. All rights reserved. The source is public for review and portfolio purposes; no licence to
+Copyright (c) 2026 greenLab (Piotr). All rights reserved. The source is public for review and portfolio purposes; no licence to
 use, copy or sell the EA is granted.
 
 ---
