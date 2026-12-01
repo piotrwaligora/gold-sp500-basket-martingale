@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.3 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.4 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -126,24 +126,21 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 - `OnTester` returns net profit / maximum equity drawdown, and **−1 if any stop-out deal occurred**, so every row of
   the optimisation table says whether that parameter set wiped out the account.
 
-## 7. First experiment
+## 7. Experiment design
 
-The same parameter map is run on two periods. Period A is where Piotr chooses parameter families; period B is
-ordered only after those families are committed to this repository, and their rows are then read from the period-B
-table without any new selection.
+Selection and checking use interleaved blocks, so every market regime is either in a block where parameters are
+chosen or in a block where they are checked, and the checking years sit between the selection years. No year is
+dropped after the fact: 2026 (a gold bubble and its burst) stays in, as a checking block.
 
-| Stage | Period | What | MT5 jobs |
+| Step | Period | What | MT5 jobs |
 |---|---|---|---|
-| D. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script. The first run also measures the time per pass | 3 backtests |
-| A. Parameter map | 2012-01-02..2018-12-31 | Native full-grid optimisation, grid below | 1 optimisation, 600 passes |
-| A'. Winner re-run | same | Best row re-run as a backtest, must match to the cent | 1 backtest |
-| A''. Benchmark | same | Mode 1 (buy and hold) | 1 backtest |
-| Control | same | Winner at 1,000 USD | 1 backtest |
-| Families | - | Piotr chooses parameter families (plateaus) from map A; committed before stage B | - |
-| B. Parameter map | 2019-01-01 to the end of the data (date fixed in the order) | Same grid | 1 optimisation, 600 passes |
-| B'. Re-runs and benchmark | same | One backtest per chosen family, buy and hold | about 3-4 backtests |
+| 0. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script; time per pass and log size measured | 3 backtests |
+| 1. Selection maps | S1 2012-01-02..2014-12-31, S2 2016-01-01..2018-12-31, S3 2020-01-01..2022-12-31 | One native full-grid optimisation per block (grid below); the top row of each re-run as a backtest and matched to the cent; buy and hold per block | 3 optimisations (1,800 passes) + 6 backtests |
+| 2. Families | - | Chosen by the rule below and committed to this repository **before** step 3 or step 4 is ordered | - |
+| 3. Checking blocks (H2) | C1 2015, C2 2019, C3 2023-01-01..2025-12-31, C4 2026-01-01 to the end of the data (date fixed in the order) | Each family and buy and hold, one backtest per block | about 16 backtests |
+| 4. Full history (H1) | 2012-01-02 to the end of the data, one continuous run | The same 600-point map; each family and buy and hold re-run on the full period; each family at 1,000 USD as a control | 1 optimisation (600 passes) + about 8 backtests |
 
-Grid (5 × 2 × 5 × 4 × 3 = 600 passes), everything else at the defaults of §5:
+Grid (5 × 2 × 5 × 4 × 3 = 600 points), everything else at the defaults of §5:
 
 | Input | Values |
 |---|---|
@@ -154,20 +151,33 @@ Grid (5 × 2 × 5 × 4 × 3 = 600 passes), everything else at the defaults of §
 | `InpDivergencePct` | 0 (off), 3, 5 |
 
 Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 chart on `XAUUSD_2` with
-`USA_500_Index_2` traded in the same run.
+`USA_500_Index_2` traded in the same run. Every block starts flat with a fresh deposit.
 
-**Answer to H1:** the share of the 600 parameter sets that end in a stop-out, per period (`OnTester` = −1).
-**Answer to H2:** the families chosen on period A against buy and hold, read in period B.
+### Family rule (fixed now, before any map is seen)
+
+1. A grid point **qualifies** if, in all three selection maps, it has no stop-out (`OnTester` ≥ 0), and in at least
+   two of the three blocks its net profit / maximum equity drawdown is higher than that of buy and hold in the same
+   block (the same ratio, computed by the EA in mode 1).
+2. A qualifying point is a **plateau centre** if every direct neighbour in the grid (one step up or down in one input,
+   within the grid; `InpAddTriggerMode` neighbours only within the same mode) also qualifies.
+3. Piotr chooses **up to three families** among the plateau centres. If there is no plateau centre, step 3 is
+   skipped and H2 is answered "no" for this grid.
+
+### Answers
+
+- **H1:** the share of the 600 parameter sets that end in a stop-out on the full continuous history (step 4), shown
+  next to the same share in each selection block.
+- **H2:** the families against buy and hold in the four checking blocks (step 3) and on the full history, in the
+  three cost variants of the README.
 
 ## 8. Decisions and budget
 
 Decided by Piotr: fixed 0.01 gold lot (money management only after an edge), no monthly-purchase benchmark, breakeven
-exit tied to the param1 switch, the 600-pass grid on both periods.
+exit tied to the param1 switch, the 600-point grid, interleaved selection and checking blocks with 2026 kept, a
+full-history map for H1.
 
-Budget: up to 2,000 optimisation passes in total. Planned: 1,200, plus about 10 single backtests. The remaining ~800
-passes are a reserve, for example a denser grid where parameter sets survive.
-
-Run-time estimate (replaced by the time measured on the first diagnostic run): 15-30 minutes per pass on one tester
-agent; with 22 local agents about 1-4 minutes of wall time per pass, so about 1-2 days per 600-pass map. Memory
-(15 GB for 22 agents, each holding the ticks of two symbols) may limit the number of agents; it is checked on the first
-optimisation.
+Budget: 2,400 optimisation passes and about 33 single backtests. Run time depends on passes × years: about 14,300
+pass-years (3 × 600 × 3 years + 600 × about 14.9 years), roughly 1.6 times the earlier two-period plan.
+Estimate before measurement: 2-4 minutes per pass-year on one agent, 22 local agents, so **about 4-7 days of MT5 time** in total. The time per pass and the
+memory use of 22 agents (15 GB RAM, each holding the ticks of two symbols) are measured in step 0 and on the first map;
+the plan is revised if they are far off.

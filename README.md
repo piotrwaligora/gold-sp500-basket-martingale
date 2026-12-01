@@ -80,14 +80,16 @@ applies today's swap rates to every past year, so the swap variant is a stress s
 1. **Diagnostics.** Short runs on known drawdown windows (early 2018, late 2018, February-April 2020) with settings
    that force additions. We check on the deal list that additions, volumes and basket exits behave exactly as
    specified.
-2. **Parameter map on 2012-2018.** One native MT5 optimisation over a 600-point full grid. We read the whole grid, not
-   just the winner: the share of parameter sets that wipe out the account is itself the answer to H1.
-3. **Winner re-run.** The top configuration is re-run as a single backtest and must match the optimisation to the
-   cent. This gives the deal list, costs and year-by-year results.
-4. **Families, not peaks.** We choose stable parameter regions (plateaus), not a single best point.
-5. **The same 600-point map on 2019 to the end of the data**, ordered only after the parameter families are
-   committed; the chosen families are read from it without any new selection.
-6. **Benchmark** on every period, under the same costs.
+2. **Selection maps on interleaved blocks:** 2012-2014, 2016-2018 and 2020-2022. One native MT5 optimisation over a
+   600-point full grid per block; each top row is re-run as a single backtest and must match to the cent.
+3. **Parameter families by a rule written before any map is seen** ([docs/spec.md](docs/spec.md) §7): no stop-out
+   in any block, better return / drawdown than buy-and-hold in at least two of three blocks, and a stable
+   neighbourhood (a plateau, not a single peak). The families are committed before any checking run is ordered.
+4. **Checking blocks for H2:** 2015, 2019, 2023-2025 and 2026 to the end of the data. No year is dropped after the
+   fact: 2026, with a gold bubble and its burst, is part of the test.
+5. **Full continuous history for H1:** the same 600-point map from 2012 to the end of the data. A martingale's risk
+   depends on the order of events, so survival is judged on one uninterrupted run, not on cut blocks.
+6. **Buy-and-hold benchmark** on every block and on the full history, under the same costs.
 
 Outcome labels: **EDGE** (confirmed on data not used for selection, robust to realistic costs), **NO EDGE**
 (correctly tested variants show no advantage), **INCONCLUSIVE** (insufficient or incomplete evidence),
@@ -121,9 +123,10 @@ experiment-ledger.csv        every MT5 run: order, task id, status, verdict
 - [ ] Research design and EA specification (this PR)
 - [ ] EA implementation + independent Codex review
 - [ ] Diagnostic runs (additions and basket exits verified on the deal list)
-- [ ] Parameter map 2012-2018 (600 passes), winner re-run, benchmark
-- [ ] Parameter families chosen and committed
-- [ ] Parameter map 2019 to the end of the data (600 passes), family re-runs, benchmark
+- [ ] Selection maps 2012-2014, 2016-2018, 2020-2022 (3 × 600 passes), re-runs, benchmark
+- [ ] Parameter families chosen by the pre-registered rule and committed
+- [ ] Checking blocks 2015, 2019, 2023-2025, 2026 (H2)
+- [ ] Full-history map 2012 to the end of the data (H1)
 - [ ] Final report: H1 and H2 verdicts
 
 ## Licence
