@@ -1,0 +1,11 @@
+# MetaTrader build output and local data (tick data is licensed and never committed)
+*.ex5
+*.ex4
+data/
+*.csv.gz
+# local tool output
+out/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
