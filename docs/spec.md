@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.2 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.3 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -29,11 +29,12 @@ cycle closed, trading is allowed on both symbols and the server time is outside 
 
 **Exits** (any of them closes the whole basket at market; the reason is logged):
 1. **Take profit:** basket P/L ≥ `InpBasketTPPct` % of B0.
-2. **Divergence cut** (only if `InpCutEnabled`): one leg's move ≥ +`InpDivergencePct` % and the other leg's move
+2. **Divergence cut** (only if `InpDivergencePct` > 0): one leg's move ≥ +`InpDivergencePct` % and the other leg's move
    ≤ −`InpDivergencePct` %, whatever the basket P/L.
-3. **Breakeven exit** (only if `InpCutEnabled`, level ≥ 1): basket P/L ≥ 0.
+3. **Breakeven exit** (only if `InpDivergencePct` > 0, level ≥ 1): basket P/L ≥ 0.
 
-With `InpCutEnabled = false` the EA holds until the take profit or the broker's stop-out.
+`InpDivergencePct` is Piotr's param1 switch and its threshold in one input: 0 turns both the divergence cut
+and the breakeven exit off, and the EA then holds until the take profit or the broker's stop-out.
 
 **Addition** (level n → n+1), when no exit fired:
 - `InpAddTriggerMode = 0` (basket loss): basket P/L ≤ P/L at the last entry or addition − `InpAddTriggerPct` % of B0;
@@ -89,8 +90,7 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpAddTriggerPct` | double | 5 | Addition trigger (param4) |
 | `InpMaxLevels` | int | 0 | 0 = unlimited |
 | `InpBasketTPPct` | double | 1.0 | Take profit, % of B0 (param3) |
-| `InpCutEnabled` | bool | true | Divergence cut and breakeven exit (param1) |
-| `InpDivergencePct` | double | 4 | Divergence threshold per leg (param5) |
+| `InpDivergencePct` | double | 3 | Divergence threshold per leg; 0 = divergence cut and breakeven exit off (param1) |
 | `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
 | `InpIncludeSwap` | bool | true | Swap counted in the basket P/L |
 | `InpCommissionGoldPerLotSide` | double | 3.0 | USD per lot per side, gold |
@@ -119,41 +119,46 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 
 ## 7. First experiment
 
+The same parameter map is run on two periods. Period A is where Piotr chooses parameter families; period B is
+ordered only after those families are committed to this repository, and their rows are then read from the period-B
+table without any new selection.
+
 | Stage | Period | What | MT5 jobs |
 |---|---|---|---|
-| D. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script | 3 backtests |
-| A. Parameter map | 2012-01-02..2018-12-31 | Native full-grid optimisation, grid below | 1 optimisation |
+| D. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script. The first run also measures the time per pass | 3 backtests |
+| A. Parameter map | 2012-01-02..2018-12-31 | Native full-grid optimisation, grid below | 1 optimisation, 600 passes |
 | A'. Winner re-run | same | Best row re-run as a backtest, must match to the cent | 1 backtest |
 | A''. Benchmark | same | Mode 1 (buy and hold) | 1 backtest |
 | Control | same | Winner at 1,000 USD | 1 backtest |
+| Families | - | Piotr chooses parameter families (plateaus) from map A; committed before stage B | - |
+| B. Parameter map | 2019-01-01 to the end of the data (date fixed in the order) | Same grid | 1 optimisation, 600 passes |
+| B'. Re-runs and benchmark | same | One backtest per chosen family, buy and hold | about 3-4 backtests |
 
-Stage A grid (108 passes), everything else at the defaults of §5:
+Grid (5 × 2 × 5 × 4 × 3 = 600 passes), everything else at the defaults of §5:
 
 | Input | Values |
 |---|---|
-| `InpMultiplier` | 1.0, 1.5, 2.0 |
+| `InpMultiplier` | 1.0, 1.25, 1.5, 1.75, 2.0 |
 | `InpAddTriggerMode` | 0, 1 |
-| `InpAddTriggerPct` | 3, 5, 8 |
-| `InpBasketTPPct` | 0.5, 1.0, 2.0 |
-| `InpCutEnabled` | false, true |
+| `InpAddTriggerPct` | 2, 3, 5, 8, 12 |
+| `InpBasketTPPct` | 0.5, 1, 2, 4 |
+| `InpDivergencePct` | 0 (off), 3, 5 |
 
 Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 chart on `XAUUSD_2` with
-`USA_500_Index_2` traded in the same run. 2019-2022 and 2023 to the end of the data are run only after Piotr has
-chosen parameter families from stage A. The run time per pass is measured on the first diagnostic run before the grid
-is ordered; if the grid would take more than about 12 hours, it is reduced first.
+`USA_500_Index_2` traded in the same run.
 
-## 8. Decisions and open question
+**Answer to H1:** the share of the 600 parameter sets that end in a stop-out, per period (`OnTester` = −1).
+**Answer to H2:** the families chosen on period A against buy and hold, read in period B.
 
-Decided by Piotr: fixed 0.01 gold lot (money management only after an edge), no monthly-purchase benchmark.
+## 8. Decisions and budget
 
-Open: **is the breakeven exit tied to `InpCutEnabled`** (as described by Piotr) or a separate switch? MT5 runs the
-full Cartesian product of the grid, so every extra switch doubles the number of passes.
+Decided by Piotr: fixed 0.01 gold lot (money management only after an edge), no monthly-purchase benchmark, breakeven
+exit tied to the param1 switch, the 600-pass grid on both periods.
 
-Run-time estimate (to be replaced by the time measured on the first diagnostic run): about 15-30 minutes per pass
-for 7 years of real ticks on two symbols, 3 local tester agents, so about 7 minutes of wall time per pass.
+Budget: up to 2,000 optimisation passes in total. Planned: 1,200, plus about 10 single backtests. The remaining ~800
+passes are a reserve, for example a denser grid where parameter sets survive.
 
-| Grid | Passes | Wall time |
-|---|---|---|
-| Stage A as in §7 (divergence fixed at 4%, breakeven tied to the cut switch) | 108 | about 12 h (9-18 h) |
-| + separate breakeven switch | 216 | about 24 h |
-| + divergence 3 / 4 / 6% | 324 | about 36 h |
+Run-time estimate (replaced by the time measured on the first diagnostic run): 15-30 minutes per pass on one tester
+agent; with 22 local agents about 1-4 minutes of wall time per pass, so about 1-2 days per 600-pass map. Memory
+(15 GB for 22 agents, each holding the ticks of two symbols) may limit the number of agents; it is checked on the first
+optimisation.

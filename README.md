@@ -80,12 +80,13 @@ applies today's swap rates to every past year, so the swap variant is a stress s
 1. **Diagnostics.** Short runs on known drawdown windows (early 2018, late 2018, February-April 2020) with settings
    that force additions. We check on the deal list that additions, volumes and basket exits behave exactly as
    specified.
-2. **Parameter map on 2012-2018.** One native MT5 optimisation (full grid) per stage. We read the whole grid, not
+2. **Parameter map on 2012-2018.** One native MT5 optimisation over a 600-point full grid. We read the whole grid, not
    just the winner: the share of parameter sets that wipe out the account is itself the answer to H1.
 3. **Winner re-run.** The top configuration is re-run as a single backtest and must match the optimisation to the
    cent. This gives the deal list, costs and year-by-year results.
 4. **Families, not peaks.** We choose stable parameter regions (plateaus), not a single best point.
-5. **2019-2022, then 2023 to the end of the data**, on parameters fixed beforehand.
+5. **The same 600-point map on 2019 to the end of the data**, ordered only after the parameter families are
+   committed; the chosen families are read from it without any new selection.
 6. **Benchmark** on every period, under the same costs.
 
 Outcome labels: **EDGE** (confirmed on data not used for selection, robust to realistic costs), **NO EDGE**
@@ -120,8 +121,9 @@ experiment-ledger.csv        every MT5 run: order, task id, status, verdict
 - [ ] Research design and EA specification (this PR)
 - [ ] EA implementation + independent Codex review
 - [ ] Diagnostic runs (additions and basket exits verified on the deal list)
-- [ ] Parameter map 2012-2018, winner re-run, benchmarks
-- [ ] 2019-2022 and 2023 to the end of the data on fixed parameters
+- [ ] Parameter map 2012-2018 (600 passes), winner re-run, benchmark
+- [ ] Parameter families chosen and committed
+- [ ] Parameter map 2019 to the end of the data (600 passes), family re-runs, benchmark
 - [ ] Final report: H1 and H2 verdicts
 
 ## Licence
