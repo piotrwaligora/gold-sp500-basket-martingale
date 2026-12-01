@@ -1,0 +1,53 @@
+{
+  "order_id": "glfx-step0-diag1",
+  "note": "greenLabFx gold + S&P 500 basket martingale, step 0 diagnostic run 1 (docs/spec.md section 7): one backtest on 2018-01-15..2018-03-31 with a 1% addition trigger so additions certainly fire. Checks that the EA opens both legs, adds and exits. Deposit 10000 USD per the study design. Factory project name: greenlabfx_gold_sp500, registered at the repository folder greenLabFx-gold-sp500-basket-martingale; the checker identifies the project by that folder.",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "63c5505",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketTPPct": 1.0,
+    "InpDivergencePct": 3.0,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000
+  },
+  "runs": [
+    {
+      "name": "D1-2018Q1",
+      "kind": "backtest",
+      "from": "2018-01-15",
+      "to": "2018-03-31"
+    }
+  ]
+}

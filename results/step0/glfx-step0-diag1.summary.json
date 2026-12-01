@@ -1,0 +1,66 @@
+{
+  "order_id": "glfx-step0-diag1",
+  "runs": [
+    {
+      "name": "D1-2018Q1",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "320aaeae-2946-4e70-be71-15703fdb4eeb",
+      "job_id": "2906e83b8e644596be47ad333b3ffb99",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)"
+      ],
+      "trades": 8,
+      "places": 2,
+      "variants": {
+        "spread": "19.47",
+        "spread + prowizja": "18.990",
+        "spread + prowizja + swap testera": "-75.120"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2018": {
+          "spread": "19.47",
+          "spread + prowizja": "18.990",
+          "spread + prowizja + swap testera": "-75.120"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {
+    "base": {
+      "years": {
+        "2018": {
+          "runs": [
+            "D1-2018Q1"
+          ],
+          "in_sample": "",
+          "full": false,
+          "variants": {
+            "spread": "19.47",
+            "spread + prowizja": "18.990",
+            "spread + prowizja + swap testera": "-75.120"
+          }
+        }
+      },
+      "out_of_sample_years": 1,
+      "out_of_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 0
+      },
+      "in_sample_years": 0,
+      "in_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}
