@@ -1,0 +1,126 @@
+{
+  "order_id": "glfx-s1b",
+  "runs": [
+    {
+      "name": "S1-map",
+      "kind": "optimization",
+      "status": "ZGODNE",
+      "task_id": "11641974-5dcd-4e4a-9766-c1d387a3e105",
+      "job_id": "54dbafed34034c87810d016159aff576",
+      "problems": [],
+      "notes": [
+        "RUN S1-run1 (ZGODNY) potwierdza przebieg InpMultiplier=2.0, InpAddTriggerMode=1, InpAddTriggerPct=0.5, InpBasketTPPct=0.5, InpDivergencePct=0.0 co do centa",
+        "symbole USA_500_Index_2: log optymalizacji ich nie pokazuje (Factory nie zapisuje linii agentów); ich załadowanie widać tylko w logu RUN-u S1-run1 tego samego przebiegu (potwierdzenie przez RUN, nie dowód z logu optymalizacji)",
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; model real_ticks z logu ma RUN S1-run1 tego samego przebiegu (potwierdzenie przez RUN, nie z logu optymalizacji)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S1-run1",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "fd57e21d-35b4-4123-9372-357c10381e0d",
+      "job_id": "e73f1903de004d1980047c2f12ea3c26",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 506 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −735,15 zamiast swapu testera −735,58",
+        "RUN = przebieg 119 (InpMultiplier=2.0, InpAddTriggerMode=1, InpAddTriggerPct=0.5, InpBasketTPPct=0.5, InpDivergencePct=0.0) optymalizacji S1-map co do centa (17 878,10, 506 transakcji); to zwycięzca rankingu MT5"
+      ],
+      "trades": 506,
+      "places": 2,
+      "variants": {
+        "spread": "18613.68",
+        "spread + prowizja": "18531.180",
+        "spread + prowizja + swap testera": "17795.600",
+        "spread + prowizja + finansowanie historyczne": "17796.030"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2013": {
+          "spread": "3547.71",
+          "spread + prowizja": "3532.500",
+          "spread + prowizja + swap testera": "3427.900",
+          "spread + prowizja + finansowanie historyczne": "3428.210"
+        },
+        "2014": {
+          "spread": "15065.97",
+          "spread + prowizja": "14998.680",
+          "spread + prowizja + swap testera": "14367.700",
+          "spread + prowizja + finansowanie historyczne": "14367.820"
+        }
+      },
+      "matched_pass": "119",
+      "matched": {
+        "S1-map": "119"
+      }
+    }
+  ],
+  "sets": {
+    "base": {
+      "years": {
+        "2013": {
+          "runs": [
+            "S1-run1"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "3547.71",
+            "spread + prowizja": "3532.500",
+            "spread + prowizja + swap testera": "3427.900",
+            "spread + prowizja + finansowanie historyczne": "3428.210"
+          }
+        },
+        "2014": {
+          "runs": [
+            "S1-run1"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "15065.97",
+            "spread + prowizja": "14998.680",
+            "spread + prowizja + swap testera": "14367.700",
+            "spread + prowizja + finansowanie historyczne": "14367.820"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 2,
+      "in_sample_plus": {
+        "spread": 2,
+        "spread + prowizja": 2,
+        "spread + prowizja + swap testera": 2,
+        "spread + prowizja + finansowanie historyczne": 2
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 2,
+        "spread + prowizja": 2,
+        "spread + prowizja + swap testera": 2,
+        "spread + prowizja + finansowanie historyczne": 2
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}

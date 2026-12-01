@@ -3,3 +3,6 @@ glfx-step0-diag1,D1-2018Q1,backtest,2018-01-15,2018-03-31,320aaeae,2906e83b,63c5
 glfx-step0-diag1b,D1-2018Q1-fin,backtest,2018-01-15,2018-03-31,1aa12c9d,b7c60c4c,097c018,gold -2.37 / index -4.06 %/yr,ZGODNE,D1 repeated with the approved financing model
 glfx-step0-diag2,D2-2018Q4,backtest,2018-10-01,2018-12-31,cf6e12fc,b3d74166,097c018,gold -3.13 / index -4.82 %/yr,ZGODNE,
 glfx-step0-diag3,D3-2020FebApr,backtest,2020-02-01,2020-04-30,b150810c,c928b2a5,097c018,gold -1.66 / index -3.35 %/yr,ZGODNE,
+glfx-s1,S1-BH,backtest,2013-10-16,2014-12-31,394d7ebc,ae5ff3c2,097c018,gold -1.00 / index -2.69 %/yr,ZGODNE,buy and hold S1 (no thresholds; EA v1.02 = v1.03 in mode 1)
+glfx-s1b,S1-map,optimization,2013-10-16,2014-12-31,11641974,54dbafed,bae6e6d,gold -1.00 / index -2.69 %/yr,ZGODNE,"1,320 passes, complete; confirmed by S1-run1"
+glfx-s1b,S1-run1,backtest,2013-10-16,2014-12-31,fd57e21d,e73f1903,bae6e6d,gold -1.00 / index -2.69 %/yr,ZGODNE,top row of S1-map (pass 119) matched to the cent
