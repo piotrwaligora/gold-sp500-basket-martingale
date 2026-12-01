@@ -160,10 +160,10 @@ dropped after the fact: 2026 (a gold bubble and its burst) stays in, as a checki
 | Step | Period | What | MT5 jobs |
 |---|---|---|---|
 | 0. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script; time per pass and log size measured | 3 backtests |
-| 1. Selection maps | S1 2013-03-01..2014-12-31, S2 2016-01-01..2018-12-31, S3 2020-01-01..2022-12-31 | One native full-grid optimisation per block (grid below); the top row of each re-run as a backtest and matched to the cent; buy and hold per block | 3 optimisations (3 × 1,320 passes) + 6 backtests |
+| 1. Selection maps | S1 2013-10-15..2014-12-31, S2 2016-01-01..2018-12-31, S3 2020-01-01..2022-12-31 | One native full-grid optimisation per block (grid below); the top row of each re-run as a backtest and matched to the cent; buy and hold per block | 3 optimisations (3 × 1,320 passes) + 6 backtests |
 | 2. Families | - | Chosen by the rule below and committed to this repository **before** step 3 or step 4 is ordered | - |
 | 3. Checking blocks (H2) | C1 2015, C2 2019, C3 2023-01-01..2025-12-31, C4 2026-01-01..2026-10-09 (end of the US500 data) | Each family and buy and hold, one backtest per block | about 16 backtests |
-| 4. Full history (H1) | 2013-03-01..2026-10-09, one continuous run | The same 1,320-point map; each family and buy and hold re-run on the full period; each family at 1,000 USD as a control | 1 optimisation (1,320 passes) + about 8 backtests |
+| 4. Full history (H1) | 2013-10-15..2026-10-09, one continuous run | The same 1,320-point map; each family and buy and hold re-run on the full period; each family at 1,000 USD as a control | 1 optimisation (1,320 passes) + about 8 backtests |
 
 Grid (5 × 2 × 11 × 4 × 3 = 1,320 points), everything else at the defaults of §5. The native MT5 optimiser takes
 only evenly spaced ranges (start, step, stop), so every axis has a constant step:
