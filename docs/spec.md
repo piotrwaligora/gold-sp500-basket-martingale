@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.9 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 1.0 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -178,9 +178,14 @@ only evenly spaced ranges (start, step, stop), so every axis has a constant step
 |---|---|
 | `InpMultiplier` | 1.0 to 2.0, step 0.25 (5 values) |
 | `InpAddTriggerMode` | 0 to 1 (2 values) |
-| `InpAddTriggerPct` | 2 to 12, step 1 (11 values) |
-| `InpBasketTPPct` | 1 to 4, step 1 (4 values) |
-| `InpDivergencePct` | 0 to 6, step 3: off, 3%, 6% (3 values) |
+| `InpAddTriggerPct` | 0.5 to 3.0, step 0.25 (11 values) |
+| `InpBasketTPPct` | 0.25 to 1.0, step 0.25 (4 values) |
+| `InpDivergencePct` | 0 to 3, step 1.5: off, 1.5%, 3% (3 values) |
+
+The ranges come from a trade-frequency calibration (1 Dec 2026, EA v1.03, 2014 Q1, 128 passes; only trade counts
+were read, not profits): a take profit of 0.25-0.5% of the invested notional and an addition trigger up to 2% give
+hundreds of trades a year, as Piotr expects of this strategy; a 1-4% take profit gives only tens. Order:
+`orders/glfx-calib1.json`.
 
 Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, financing per [costs.md](costs.md)
 (MT5 swap as annual interest on the current price, block rate = average federal funds rate + broker markup), M1 chart on `XAUUSD_2` with
