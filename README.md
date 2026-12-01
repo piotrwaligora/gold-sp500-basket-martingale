@@ -82,13 +82,13 @@ profitable only on spread is rejected.** The broker's current swap applied to pa
    that force additions. We check on the deal list that additions, volumes and basket exits behave exactly as
    specified.
 2. **Selection maps on interleaved blocks:** March 2013-2014, 2016-2018 and 2020-2022. One native MT5 optimisation over a
-   600-point full grid per block; each top row is re-run as a single backtest and must match to the cent.
+   1,320-point full grid per block; each top row is re-run as a single backtest and must match to the cent.
 3. **Parameter families by a rule written before any map is seen** ([docs/spec.md](docs/spec.md) §7): no stop-out
    in any block, better return / drawdown than buy-and-hold in at least two of three blocks, and a stable
    neighbourhood (a plateau, not a single peak). The families are committed before any checking run is ordered.
 4. **Checking blocks for H2:** 2015, 2019, 2023-2025 and 2026 to 9 October. No year is dropped after the
    fact: 2026, with a gold bubble and its burst, is part of the test.
-5. **Full continuous history for H1:** the same 600-point map from March 2013 to October 2026. A martingale's risk
+5. **Full continuous history for H1:** the same 1,320-point map from March 2013 to October 2026. A martingale's risk
    depends on the order of events, so survival is judged on one uninterrupted run, not on cut blocks.
 6. **Buy-and-hold benchmark** on every block and on the full history, under the same costs.
 
@@ -124,7 +124,7 @@ experiment-ledger.csv        every MT5 run: order, task id, status, verdict
 - [ ] Research design and EA specification (this PR)
 - [ ] EA implementation + independent Codex review
 - [ ] Diagnostic runs (additions and basket exits verified on the deal list)
-- [ ] Selection maps March 2013-2014, 2016-2018, 2020-2022 (3 × 600 passes), re-runs, benchmark
+- [ ] Selection maps March 2013-2014, 2016-2018, 2020-2022 (3 × 1,320 passes), re-runs, benchmark
 - [ ] Parameter families chosen by the pre-registered rule and committed
 - [ ] Checking blocks 2015, 2019, 2023-2025, 2026 (H2)
 - [ ] Full-history map March 2013 to October 2026 (H1)
