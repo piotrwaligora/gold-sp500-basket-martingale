@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.6 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.7 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -98,8 +98,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpDivergencePct` | double | 3 | Divergence threshold per leg; 0 = divergence cut and breakeven exit off (param1) |
 | `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
 | `InpIncludeSwap` | bool | true | Swap counted in the basket P/L |
-| `InpCommissionGoldPerLotSide` | double | 3.0 | USD per lot per side, gold |
-| `InpCommissionIndexPerLotSide` | double | 0.0 | USD per lot per side, index |
+| `InpCommissionGoldPerLotSide` | double | 3.0 | Per lot per side, gold, account currency (USD in this study) |
+| `InpCommissionIndexPerLotSide` | double | 0.0 | Per lot per side, index, account currency (USD in this study) |
 | `InpMaxQuoteAgeSec` | int | 10 | Both quotes must be this fresh to act |
 | `InpRolloverBlockMin` | int | 10 | No entries or additions this close to 00:00 server time |
 | `InpMagic` | long | 260101 | Magic number; the EA only touches its own positions |
@@ -124,7 +124,7 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
     a refusal or "cannot add" condition is printed once per state, not on every retry or tick;
   - hard cap `InpMaxLogLines` (default 20,000 lines, about 2 MB): after it, one line "log limit reached" and silence
     until the `OnDeinit` summary;
-  - in an optimisation pass (`MQL_OPTIMIZATION`) only the `OnDeinit` summary is printed;
+  - in an optimisation pass (`MQL_OPTIMIZATION`) the EA prints nothing (MT5 suppresses it anyway);
   - the first diagnostic run reports the size of the tester log and agent folders, and the Codex review checks every
     `Print` and file call against these rules.
 - `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
@@ -134,6 +134,22 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
   stop-out deal occurred** (the ratio itself is never
   below −1, because a final loss cannot exceed the maximum drawdown), so every row of
   the optimisation table says whether that parameter set wiped out the account.
+
+### Known limitations (accepted)
+
+Restart hardening for live trading is basic. These cases were reviewed (Codex rounds 1-2) and accepted for a research
+EA run in the tester; they are revisited before any live account:
+- a terminal restart in the middle of a two-leg opening, or right after an addition filled but before its state was
+  saved, may restore the previous level's fill prices and P/L baseline; retry and cooldown deadlines are not restored;
+- if positions of a higher level are closed by hand, the restored level is the higher of the saved level and the
+  level in the remaining positions' comments;
+- terminal global variables expire after four weeks without access, which can drop the buy-and-hold "done" flag of a
+  very long benchmark on a live account;
+- an order the server executes after reporting a failure is detected only before the next retry or rollback;
+- retries do not re-check quote freshness or the rollover window between attempts; refusals of two different tickets
+  with different persistent errors can each be printed again on every close pass (bounded by the close back-off and
+  the line cap);
+- a gold leg that is rolled back after a failed index order leaves no exposure sample.
 
 ## 7. Experiment design
 
@@ -166,7 +182,9 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 c
 
 1. A grid point **qualifies** if, in all three selection maps, it has no stop-out and traded (`OnTester` > −10), and in at least
    two of the three blocks its net profit / maximum equity drawdown is higher than that of buy and hold in the same
-   block (the same ratio, computed by the EA in mode 1).
+   block (the same ratio, computed by the EA in mode 1). A block's comparison counts only if its buy-and-hold run
+   opened its basket and has a valid ratio (`OnTester` > −10); otherwise that block is a diagnostic failure and is
+   re-run before families are chosen.
 2. A qualifying point is a **plateau centre** if every direct neighbour in the grid (one step up or down in one input,
    within the grid; `InpAddTriggerMode` neighbours only within the same mode) also qualifies.
 3. Piotr chooses **up to three families** among the plateau centres. If there is no plateau centre, step 3 is

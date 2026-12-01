@@ -7,7 +7,7 @@
 //| independently reviewed by Codex (OpenAI).                        |
 //+------------------------------------------------------------------+
 #property copyright "Copyright (c) 2026 greenLab (Piotr). All rights reserved."
-#property version   "1.01"
+#property version   "1.02"
 #property description "Buy-only gold + S&P 500 basket martingale (research EA). Rules: docs/spec.md"
 
 #include <Trade\Trade.mqh>
@@ -96,7 +96,6 @@ struct Basket
    double            avgIndex;
    double            newestGold;   // open price of the newest gold position
    double            newestIndex;  // open price of the newest index position
-   int               maxLevel;     // highest level found in position comments, -1 if none
    double            profit;
    double            swap;
    double            commission;
@@ -170,6 +169,19 @@ void Log(const string msg)
      }
    g_logLines++;
    Print("GLFX ", msg);
+  }
+
+//--- FNV-1a hash: a short, stable key for the account, magic and symbols
+uint Fnv1a32(const string text)
+  {
+   uint h = 2166136261;
+   int  n = StringLen(text);
+   for(int i = 0; i < n; i++)
+     {
+      h ^= (uint)StringGetCharacter(text, i);
+      h *= 16777619;
+     }
+   return h;
   }
 
 int InitFail(const string msg, const int code)
@@ -333,7 +345,6 @@ int LevelFromComment(const string comment)
 void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
   {
    ZeroMemory(b);
-   b.maxLevel = -1;
    double wGold = 0.0, wIndex = 0.0;
    long newestGoldTime = -1, newestIndexTime = -1;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
@@ -346,9 +357,6 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
       double vol  = PositionGetDouble(POSITION_VOLUME);
       double open = PositionGetDouble(POSITION_PRICE_OPEN);
       long   tmsc = PositionGetInteger(POSITION_TIME_MSC);
-      int    lvl  = LevelFromComment(PositionGetString(POSITION_COMMENT));
-      if(lvl > b.maxLevel)
-         b.maxLevel = lvl;
       b.profit     += PositionGetDouble(POSITION_PROFIT);
       b.swap       += PositionGetDouble(POSITION_SWAP);
       b.commission += vol * CommissionRate(sym) * 2.0;
@@ -380,6 +388,24 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
    b.pl       = b.profit + (InpIncludeSwap ? b.swap : 0.0) - b.commission;
    b.notional = b.volGold  * NotionalPerLot(InpGoldSymbol,  bidGold)
               + b.volIndex * NotionalPerLot(InpIndexSymbol, bidIndex);
+  }
+
+//--- highest level in the comments of the EA's open positions, -1 if none (used on restart only)
+int MaxCommentLevel()
+  {
+   int best = -1;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      if(PositionGetTicket(i) == 0)
+         continue;
+      string sym;
+      if(!IsOurPosition(sym))
+         continue;
+      int lvl = LevelFromComment(PositionGetString(POSITION_COMMENT));
+      if(lvl > best)
+         best = lvl;
+     }
+   return best;
   }
 
 int CountOurPositions()
@@ -496,6 +522,12 @@ void RestoreState()
    g_flatSince = (datetime)(long)GvOr("FLAT", 0.0, f);
    g_bhDone    = (GvOr("BH", 0.0, f) > 0.0);
    g_stopOut   = (GvOr("SO", 0.0, f) > 0.0);
+   datetime lastStart = (datetime)(long)GvOr("START", 0.0, f);
+   if(!g_stopOut && lastStart > 0 && StopOutInHistory(lastStart))
+     {
+      g_stopOut = true;
+      GvSet("SO", 1.0);
+     }
    if(CountOurPositions() == 0)
      {
       ClearCycleState();
@@ -504,8 +536,11 @@ void RestoreState()
    Basket b;
    ReadBasket(b, SymbolInfoDouble(InpGoldSymbol, SYMBOL_BID), SymbolInfoDouble(InpIndexSymbol, SYMBOL_BID));
    g_inCycle       = true;
-   g_level         = (b.maxLevel >= 0) ? b.maxLevel
-                     : (int)GvOr("LVL", MathMax(MathMax(b.nGold, b.nIndex) - 1, 0), f);
+   int savedLevel  = (int)GvOr("LVL", -1.0, f);
+   int commentLvl  = MaxCommentLevel();
+   g_level         = MathMax(savedLevel, commentLvl);
+   if(g_level < 0)
+      g_level = MathMax(MathMax(b.nGold, b.nIndex) - 1, 0);
    g_B0            = GvOr("B0", AccountInfoDouble(ACCOUNT_BALANCE), f);
    g_plAtLastFill  = GvOr("PL", 0.0, f);
    g_needPlInit    = !f;
@@ -559,6 +594,14 @@ bool SendBuy(const string sym, const double vol, const string comment,
    double before = OurVolume(sym);
    for(int attempt = 1; attempt <= InpMaxRetries; attempt++)
      {
+      if(attempt > 1 && OurVolume(sym) > before + 1e-8)
+        {
+         // the previous attempt executed after it reported a failure
+         filledVol = OurVolume(sym) - before;
+         NewestOurPosition(sym, ticket, fillPrice);
+         Log(StringFormat("buy %.2f %s: a late fill of %.2f was found before the retry; treated as filled", vol, sym, filledVol));
+         return true;
+        }
       g_trade.SetTypeFillingBySymbol(sym);
       bool ok = g_trade.Buy(vol, sym, 0.0, 0.0, 0.0, comment);
       uint rc = g_trade.ResultRetcode();
@@ -673,7 +716,10 @@ int OpenBasket(const double vg, const int level, const long cycleForComment,
       double vi = 0.0;
       if(SymbolInfoTick(InpIndexSymbol, ti))
          vi = IndexVolumeFor(filledGold, fillGold, ti.ask);
-      if(vi > 0.0 && SendBuy(InpIndexSymbol, vi, comment, fillIndex, filledIndex, tik))
+      double mi = 0.0;
+      bool funded = (vi > 0.0 && OrderCalcMargin(ORDER_TYPE_BUY, InpIndexSymbol, vi, ti.ask, mi) &&
+                     mi <= AccountInfoDouble(ACCOUNT_MARGIN_FREE));
+      if(funded && SendBuy(InpIndexSymbol, vi, comment, fillIndex, filledIndex, tik))
         {
          if(filledIndex < vi - 1e-8)
             Log(StringFormat("index leg filled %.2f of %.2f lots; the basket continues with the filled volume",
@@ -1012,11 +1058,12 @@ int OnInit()
    g_trade.LogLevel(LOG_LEVEL_NO);   // CTrade prints nothing; the EA logs its own bounded events
 
    ArrayInitialize(g_exitCount, 0);
-   g_gvPrefix = StringFormat("GLFX.%I64d.%I64d.%s.%s.", AccountInfoInteger(ACCOUNT_LOGIN), InpMagic,
-                             InpGoldSymbol, InpIndexSymbol);
+   string identity = AccountInfoString(ACCOUNT_SERVER) + "|" + IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN)) + "|" +
+                     IntegerToString(InpMagic) + "|" + InpGoldSymbol + "|" + InpIndexSymbol;
+   g_gvPrefix = StringFormat("GLFX.%08X.", Fnv1a32(identity));   // 14 characters, far below the 63-character limit
    RestoreState();
 
-   Log(StringFormat("start v1.01: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
+   Log(StringFormat("start v1.02: mode %d, %s + %s, gold weight %.1f%%, base %.2f lots, multiplier %.2f, trigger mode %d at %.2f%%, "
                     "TP %.2f%%, divergence %.2f%%, max levels %d",
                     (int)InpMode, InpGoldSymbol, InpIndexSymbol, InpGoldWeightPct, InpBaseGoldLots, InpMultiplier,
                     (int)InpAddTriggerMode, InpAddTriggerPct, InpBasketTPPct, InpDivergencePct, InpMaxLevels));
