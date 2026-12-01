@@ -102,6 +102,7 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpMaxRetries` | int | 3 | Attempts per order |
 | `InpRetryDelayMs` | int | 500 | Pause between attempts |
 | `InpRetryCooldownSec` | int | 60 | Wait after a failed basket entry or addition |
+| `InpMaxLogLines` | int | 20000 | Hard cap on printed lines per run (§6) |
 
 ## 6. Engineering rules (demo- and live-ready)
 
@@ -111,7 +112,15 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
   bounded retries.
 - State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
   positions, B0 and the P/L at the last addition from terminal global variables.
-- Bounded logging: one line per entry, addition, skipped addition and exit; no files written.
+- **Disk safety (a past EA filled 150 GB of tester folders with its own journal file):**
+  - the EA never writes files: no `FileOpen`, no state journal; state lives in positions and terminal global variables;
+  - it prints only on events (entry, addition, exit, skipped addition, refused order attempt), never per tick;
+    a refusal or "cannot add" condition is printed once per state, not on every retry or tick;
+  - hard cap `InpMaxLogLines` (default 20,000 lines, about 2 MB): after it, one line "log limit reached" and silence
+    until the `OnDeinit` summary;
+  - in an optimisation pass (`MQL_OPTIMIZATION`) only the `OnDeinit` summary is printed;
+  - the first diagnostic run reports the size of the tester log and agent folders, and the Codex review checks every
+    `Print` and file call against these rules.
 - `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
   margin level, additions skipped for margin.
 - `OnTester` returns net profit / maximum equity drawdown, and **−1 if any stop-out deal occurred**, so every row of
