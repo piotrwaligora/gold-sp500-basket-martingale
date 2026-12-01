@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.4 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.7 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -12,12 +12,12 @@ Version 0.4 (draft for review). Written by Claude (Claude Code) from Piotr's des
 | Level | 0 = the initial entry; each addition raises the level by 1 |
 | B0 | `ACCOUNT_BALANCE` at the moment the cycle's first entry is sent |
 | Notional per lot | `price / SYMBOL_TRADE_TICK_SIZE * SYMBOL_TRADE_TICK_VALUE`, read from the symbol at run time (works for any contract size and account currency) |
-| Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
+| Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` (account currency, USD in this study) × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
 | Leg move % | `(Bid - volume-weighted average entry price) / average entry price × 100` |
 
 ## 2. Trading rules (mode 0, martingale)
 
-All checks run on every tick of either symbol, and only when both symbols have a quote no older than
+All checks run on every tick of the chart symbol (gold, with far more than one tick per second in active hours), and only when both symbols have a quote no older than
 `InpMaxQuoteAgeSec`. Exits are checked before additions.
 
 **Entry (level 0).** When the EA holds no position, `InpRestartDelaySec` has passed since it confirmed the previous
@@ -43,16 +43,21 @@ and the breakeven exit off, and the EA then holds until the take profit or the b
 
 Addition volume: gold = base volume × `InpMultiplier`^(n+1), rounded to the nearest step. Index leg sized as at entry
 (equal notional at current prices). Before sending, the EA checks the margin of both orders (`OrderCalcMargin` against
-free margin). If the margin is not there, the addition is skipped and logged once per level: this is the "nothing
+free margin). If the margin is not there, the addition is skipped, logged once per level and rechecked at most once a
+minute (a wiped-out basket can sit for months at its last level; a check on every tick would slow the optimisation): this is the "nothing
 left to double with" state. `InpMaxLevels = 0` means no limit (the base test); a positive value caps the level.
 
 **No stop loss** in the base version. The broker's stop-out (the margin level set for the account; the tester applies it too) is the only forced end.
-When even the base basket can no longer be opened, the EA logs it and stays idle.
+When even the base basket can no longer be opened, the EA logs it and stays idle. After a stop-out deal the EA closes
+what is left of the basket and stops trading for the rest of the run (also when the stop-out happens while it is flat), so nothing after a
+wipe-out is mistaken for a recovery.
 
-**Incomplete basket.** Legs are sent gold first, then index, each with at most `InpMaxRetries` attempts
+**Incomplete basket.** Legs are sent gold first, then index (sized from the gold volume actually filled), each with at most `InpMaxRetries` attempts
 `InpRetryDelayMs` apart (requote, price changed, off quotes; every attempt logged). If the second leg still fails, the
 first leg of that entry or addition is closed at market, the level is not raised, and the EA waits
-`InpRetryCooldownSec` before trying again.
+`InpRetryCooldownSec` before trying again. If that first leg cannot be closed either, the whole basket is liquidated
+(exit reason `incomplete_basket`). After a reported failure the EA checks its positions, so an order that executed
+anyway counts as filled.
 
 ## 3. Position size
 
@@ -93,8 +98,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpDivergencePct` | double | 3 | Divergence threshold per leg; 0 = divergence cut and breakeven exit off (param1) |
 | `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
 | `InpIncludeSwap` | bool | true | Swap counted in the basket P/L |
-| `InpCommissionGoldPerLotSide` | double | 3.0 | USD per lot per side, gold |
-| `InpCommissionIndexPerLotSide` | double | 0.0 | USD per lot per side, index |
+| `InpCommissionGoldPerLotSide` | double | 3.0 | Per lot per side, gold, account currency (USD in this study) |
+| `InpCommissionIndexPerLotSide` | double | 0.0 | Per lot per side, index, account currency (USD in this study) |
 | `InpMaxQuoteAgeSec` | int | 10 | Both quotes must be this fresh to act |
 | `InpRolloverBlockMin` | int | 10 | No entries or additions this close to 00:00 server time |
 | `InpMagic` | long | 260101 | Magic number; the EA only touches its own positions |
@@ -107,7 +112,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 ## 6. Engineering rules (demo- and live-ready)
 
 - No tester-only lock; identical trading logic in the tester and on an account. `OnInit` checks that trading is
-  allowed, both symbols exist and are selected, and the account is hedging; it fails with a clear message otherwise.
+  allowed, both symbols exist and are selected, algorithmic trading is on, both symbols accept market buy orders, and the account is retail hedging without FIFO
+  close; it fails with a clear message otherwise.
 - Filling mode taken from `SYMBOL_FILLING_MODE`; prices normalised to `SYMBOL_DIGITS`; return codes handled with
   bounded retries.
 - State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
@@ -118,13 +124,32 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
     a refusal or "cannot add" condition is printed once per state, not on every retry or tick;
   - hard cap `InpMaxLogLines` (default 20,000 lines, about 2 MB): after it, one line "log limit reached" and silence
     until the `OnDeinit` summary;
-  - in an optimisation pass (`MQL_OPTIMIZATION`) only the `OnDeinit` summary is printed;
+  - in an optimisation pass (`MQL_OPTIMIZATION`) the EA prints nothing (MT5 suppresses it anyway);
   - the first diagnostic run reports the size of the tester log and agent folders, and the Codex review checks every
     `Print` and file call against these rules.
 - `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
   margin level, additions skipped for margin.
-- `OnTester` returns net profit / maximum equity drawdown, and **−1 if any stop-out deal occurred**, so every row of
+- MT5 prints nothing from optimisation passes, so in an optimisation the per-pass answer is the `OnTester` value.
+- `OnTester` returns net profit / maximum equity drawdown, **−10 if no basket was ever opened**, and **−100 if any
+  stop-out deal occurred** (the ratio itself is never
+  below −1, because a final loss cannot exceed the maximum drawdown), so every row of
   the optimisation table says whether that parameter set wiped out the account.
+
+### Known limitations (accepted)
+
+Restart hardening for live trading is basic. These cases were reviewed (Codex rounds 1-2) and accepted for a research
+EA run in the tester; they are revisited before any live account:
+- a terminal restart in the middle of a two-leg opening, or right after an addition filled but before its state was
+  saved, may restore the previous level's fill prices and P/L baseline; retry and cooldown deadlines are not restored;
+- if positions of a higher level are closed by hand, the restored level is the higher of the saved level and the
+  level in the remaining positions' comments;
+- terminal global variables expire after four weeks without access, which can drop the buy-and-hold "done" flag of a
+  very long benchmark on a live account;
+- an order the server executes after reporting a failure is detected only before the next retry or rollback;
+- retries do not re-check quote freshness or the rollover window between attempts; refusals of two different tickets
+  with different persistent errors can each be printed again on every close pass (bounded by the close back-off and
+  the line cap);
+- a gold leg that is rolled back after a failed index order leaves no exposure sample.
 
 ## 7. Experiment design
 
@@ -155,9 +180,11 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 c
 
 ### Family rule (fixed now, before any map is seen)
 
-1. A grid point **qualifies** if, in all three selection maps, it has no stop-out (`OnTester` ≥ 0), and in at least
+1. A grid point **qualifies** if, in all three selection maps, it has no stop-out and traded (`OnTester` > −10), and in at least
    two of the three blocks its net profit / maximum equity drawdown is higher than that of buy and hold in the same
-   block (the same ratio, computed by the EA in mode 1).
+   block (the same ratio, computed by the EA in mode 1). A block's comparison counts only if its buy-and-hold run
+   opened its basket and has a valid ratio (`OnTester` > −10); otherwise that block is a diagnostic failure and is
+   re-run before families are chosen.
 2. A qualifying point is a **plateau centre** if every direct neighbour in the grid (one step up or down in one input,
    within the grid; `InpAddTriggerMode` neighbours only within the same mode) also qualifies.
 3. Piotr chooses **up to three families** among the plateau centres. If there is no plateau centre, step 3 is
