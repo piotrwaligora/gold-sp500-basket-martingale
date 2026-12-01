@@ -1,0 +1,153 @@
+# Specification: EA and first experiment
+
+Version 0.1 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+
+## 1. Terms
+
+| Term | Meaning |
+|---|---|
+| Leg | All EA positions on one symbol: gold (`InpGoldSymbol`) or the S&P 500 index (`InpIndexSymbol`) |
+| Basket | Both legs together. The EA only ever holds buy positions |
+| Cycle | From the first basket entry to the moment every EA position is confirmed closed |
+| Level | 0 = the initial entry; each addition raises the level by 1 |
+| B0 | `ACCOUNT_BALANCE` at the moment the cycle's first entry is sent |
+| Notional per lot | `price / SYMBOL_TRADE_TICK_SIZE * SYMBOL_TRADE_TICK_VALUE`, read from the symbol at run time (works for any contract size and account currency) |
+| Basket P/L | Sum over EA positions of `POSITION_PROFIT + POSITION_SWAP` (swap optional, §4) minus the commission estimate: lots × `InpCommission*PerLotSide` × 2 sides, for every open position. The configured rate is used in the tester and on a live account alike, so decisions are identical in both |
+| Leg move % | `(Bid - volume-weighted average entry price) / average entry price × 100` |
+
+## 2. Trading rules (mode 0, martingale)
+
+All checks run on every tick of either symbol, and only when both symbols have a quote no older than
+`InpMaxQuoteAgeSec`. Exits are checked before additions.
+
+**Entry (level 0).** When the EA holds no position, `InpRestartDelaySec` has passed since it confirmed the previous
+cycle closed, trading is allowed on both symbols and the server time is outside the rollover window
+(`InpRolloverBlockMin` minutes either side of 00:00), the EA buys:
+- gold: the base volume (§3);
+- index: the volume whose notional equals the gold leg's notional × (100 − `InpGoldWeightPct`) / `InpGoldWeightPct`
+  (50/50 by value by default), rounded to the nearest volume step.
+
+**Exits** (any of them closes the whole basket at market; the reason is logged):
+1. **Take profit:** basket P/L ≥ `InpBasketTPPct` % of B0.
+2. **Divergence cut** (only if `InpCutEnabled`): one leg's move ≥ +`InpDivergencePct` % and the other leg's move
+   ≤ −`InpDivergencePct` %, whatever the basket P/L.
+3. **Breakeven exit** (only if `InpCutEnabled`, level ≥ 1): basket P/L ≥ 0.
+
+With `InpCutEnabled = false` the EA holds until the take profit or the broker's stop-out.
+
+**Addition** (level n → n+1), when no exit fired:
+- `InpAddTriggerMode = 0` (basket loss): basket P/L ≤ P/L at the last entry or addition − `InpAddTriggerPct` % of B0;
+- `InpAddTriggerMode = 1` (average price drop): the mean of the two legs' price moves since their last fills
+  ≤ −`InpAddTriggerPct` %.
+
+Addition volume: gold = base volume × `InpMultiplier`^(n+1), rounded to the nearest step. Index leg sized as at entry
+(equal notional at current prices). Before sending, the EA checks the margin of both orders (`OrderCalcMargin` against
+free margin). If the margin is not there, the addition is skipped and logged once per level: this is the "nothing
+left to double with" state. `InpMaxLevels = 0` means no limit (the base test); a positive value caps the level.
+
+**No stop loss** in the base version. The broker's stop-out (the margin level set for the account; the tester applies it too) is the only forced end.
+When even the base basket can no longer be opened, the EA logs it and stays idle.
+
+**Incomplete basket.** Legs are sent gold first, then index, each with at most `InpMaxRetries` attempts
+`InpRetryDelayMs` apart (requote, price changed, off quotes; every attempt logged). If the second leg still fails, the
+first leg of that entry or addition is closed at market, the level is not raised, and the EA waits
+`InpRetryCooldownSec` before trying again.
+
+## 3. Position size
+
+- `InpSizingMode = 0` (fixed): gold base volume = `InpBaseGoldLots`.
+- `InpSizingMode = 1` (balance): gold base notional = `InpBaseExposurePct` % × B0 × `InpGoldWeightPct` %. At
+  10,000 USD and 80%, that is 4,000 USD of gold, about 0.01 lot at a gold price of 4,000 USD.
+
+Volumes are rounded to `SYMBOL_VOLUME_STEP` and clamped to `SYMBOL_VOLUME_MIN` / `SYMBOL_VOLUME_MAX`. When rounding
+up to the minimum volume makes the exposure larger than requested, the EA logs a warning with the actual exposure.
+
+## 4. Benchmarks (same EA, same costs)
+
+- `InpMode = 1` (buy and hold): the base basket bought once at the first possible moment, held to the end of the test.
+- `InpMode = 2` (monthly purchases): the base basket bought at the start and again on the first trading day of each
+  month, while the margin allows (see open question 2).
+
+`InpIncludeSwap` (default `true`) keeps swap in the basket P/L, as on a real account. The cost variants of §6 remove
+it afterwards from the deal list for the report.
+
+## 5. Inputs
+
+Enums are defined in the main `.mq5` file and always set **numerically** in test orders.
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `InpMode` | enum | 0 | 0 martingale, 1 buy and hold, 2 monthly purchases |
+| `InpGoldSymbol` | string | `XAUUSD_2` | Gold symbol (`XAUUSD` on a broker account) |
+| `InpIndexSymbol` | string | `USA_500_Index_2` | Index symbol (`US500` on a broker account) |
+| `InpGoldWeightPct` | double | 50 | Gold share of the basket by value |
+| `InpSizingMode` | enum | 1 | 0 fixed lots, 1 % of balance |
+| `InpBaseGoldLots` | double | 0.01 | Gold base volume, sizing mode 0 |
+| `InpBaseExposurePct` | double | 80 | Base basket notional as % of B0, sizing mode 1 |
+| `InpMultiplier` | double | 2.0 | Volume multiplier per addition (param2) |
+| `InpAddTriggerMode` | enum | 0 | 0 basket loss % of B0, 1 average price drop % (param4 mode) |
+| `InpAddTriggerPct` | double | 5 | Addition trigger (param4) |
+| `InpMaxLevels` | int | 0 | 0 = unlimited |
+| `InpBasketTPPct` | double | 1.0 | Take profit, % of B0 (param3) |
+| `InpCutEnabled` | bool | true | Divergence cut and breakeven exit (param1) |
+| `InpDivergencePct` | double | 4 | Divergence threshold per leg (param5) |
+| `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
+| `InpIncludeSwap` | bool | true | Swap counted in the basket P/L |
+| `InpCommissionGoldPerLotSide` | double | 3.0 | USD per lot per side, gold |
+| `InpCommissionIndexPerLotSide` | double | 0.0 | USD per lot per side, index |
+| `InpMaxQuoteAgeSec` | int | 10 | Both quotes must be this fresh to act |
+| `InpRolloverBlockMin` | int | 10 | No entries or additions this close to 00:00 server time |
+| `InpMagic` | long | 260101 | Magic number; the EA only touches its own positions |
+| `InpDeviationPoints` | int | 30 | Allowed slippage |
+| `InpMaxRetries` | int | 3 | Attempts per order |
+| `InpRetryDelayMs` | int | 500 | Pause between attempts |
+| `InpRetryCooldownSec` | int | 60 | Wait after a failed basket entry or addition |
+
+## 6. Engineering rules (demo- and live-ready)
+
+- No tester-only lock; identical trading logic in the tester and on an account. `OnInit` checks that trading is
+  allowed, both symbols exist and are selected, and the account is hedging; it fails with a clear message otherwise.
+- Filling mode taken from `SYMBOL_FILLING_MODE`; prices normalised to `SYMBOL_DIGITS`; return codes handled with
+  bounded retries.
+- State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
+  positions, B0 and the P/L at the last addition from terminal global variables.
+- Bounded logging: one line per entry, addition, skipped addition and exit; no files written.
+- `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
+  margin level, additions skipped for margin.
+- `OnTester` returns net profit / maximum equity drawdown, and **−1 if any stop-out deal occurred**, so every row of
+  the optimisation table says whether that parameter set wiped out the account.
+
+## 7. First experiment
+
+| Stage | Period | What | MT5 jobs |
+|---|---|---|---|
+| D. Diagnostics | 2018-01-15..2018-03-31, 2018-10-01..2018-12-31, 2020-02-01..2020-04-30 | Mode 0 with a small trigger (`InpAddTriggerPct` = 1) so additions certainly fire; deal list checked by hand and by script | 3 backtests |
+| A. Parameter map | 2012-01-02..2018-12-31 | Native full-grid optimisation, grid below | 1 optimisation |
+| A'. Winner re-run | same | Best row re-run as a backtest, must match to the cent | 1 backtest |
+| A''. Benchmarks | same | Modes 1 and 2 | 2 backtests |
+| Control | same | Winner at 1,000 USD | 1 backtest |
+
+Stage A grid (108 passes), everything else at the defaults of §5:
+
+| Input | Values |
+|---|---|
+| `InpMultiplier` | 1.0, 1.5, 2.0 |
+| `InpAddTriggerMode` | 0, 1 |
+| `InpAddTriggerPct` | 3, 5, 8 |
+| `InpBasketTPPct` | 0.5, 1.0, 2.0 |
+| `InpCutEnabled` | false, true |
+
+Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 chart on `XAUUSD_2` with
+`USA_500_Index_2` traded in the same run. 2019-2022 and 2023 to the end of the data are run only after Piotr has
+chosen parameter families from stage A. The run time per pass is measured on the first diagnostic run before the grid
+is ordered; if the grid would take more than about 12 hours, it is reduced first.
+
+## 8. Open questions for Piotr
+
+1. **Sizing:** % of balance (default here: grows and shrinks with the account, works at 1,000 and 10,000 USD, meets
+   the live-trading rule of sizing from balance) or a fixed 0.01 gold lot (the original idea)?
+2. **Monthly purchases without new money:** the tester cannot add cash without balance operations, which our tooling
+   cannot evaluate. Monthly purchases from the same 10,000 USD therefore add leverage every month. Proposal: lump-sum
+   buy and hold is the main benchmark, the monthly variant is shown for illustration only.
+3. **Breakeven exit tied to `InpCutEnabled`** (as described by Piotr), or a separate switch? A separate switch doubles
+   the grid.
