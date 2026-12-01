@@ -1,6 +1,6 @@
 # Cost model: spread, commission, financing
 
-Analysis by Claude, 1 December 2026, for Piotr's approval. Applies to every MT5 run of this study.
+Analysis by Claude, 1 December 2026; rates and start date approved by Piotr the same day. Applies to every MT5 run of this study.
 
 ## 1. What the first diagnostic run showed
 
@@ -42,14 +42,14 @@ tester's equity, drawdown and stop-out. Each run uses the average benchmark rate
 | Block | Period | Fed funds average | Gold long, % per year | US500 long, % per year |
 |---|---|---|---|---|
 | Diagnostic D1 | 2018-01-15..2018-03-31 | 1.45 | 2.37 | 4.06 |
-| S1 | 2012-01-02..2014-12-31 | 0.11 | 1.02 | 2.72 |
+| S1 | 2013-03-01..2014-12-31 | 0.09 | 1.00 | 2.69 |
 | C1 | 2015 | 0.13 | 1.05 | 2.74 |
 | S2 | 2016-2018 | 1.08 | 1.99 | 3.68 |
 | C2 | 2019 | 2.16 | 3.07 | 4.76 |
 | S3 | 2020-2022 | 0.71 | 1.63 | 3.32 |
 | C3 | 2023-2025 | 4.79 | 5.71 | 7.40 |
 | C4 | 2026-01-01..2026-10-09 | 3.65 | 4.57 | 6.26 |
-| Full history | 2012-01-02..2026-10-09 | 1.71 | 2.62 | 4.31 |
+| Full history | 2013-03-01..2026-10-09 | 1.84 | 2.75 | 4.44 |
 
 The full-history run (H1) needs one rate; it gets the 2012-2026 average. **The report adds a variant with the exact
 daily rate**, computed from the deal list (lots × notional × (federal funds rate of that day + markup) / 360), so the
@@ -89,7 +89,8 @@ time, median of all ticks:
 
 **Data defect: US500 has a zero spread (bid = ask) from February 2012 to February 2013**, with very few ticks a day
 (about 3-4 thousand against 40 thousand later). Trading the index there is free, which would flatter every strategy.
-Proposed fix: the study starts on 2013-03-01 (S1 = 2013-03-01..2014-12-31, full history from 2013-03-01).
+Fix (approved by Piotr, 1 Dec 2026): the study starts on 2013-03-01 (S1 = 2013-03-01..2014-12-31, full history from
+2013-03-01).
 
 These are Dukascopy spreads, not Tickmill's; the live Tickmill spread can be compared in the MT5 symbol window.
 
