@@ -102,6 +102,7 @@ struct Basket
    double            pl;           // basket P/L used for every decision
    double            notional;     // current notional of both legs, account currency
    double            invested;     // notional at the entry prices of all open positions (what was put in)
+   bool              investedValid; // false if any open position could not be valued (thresholds then wait)
   };
 
 //--- state
@@ -347,6 +348,7 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
   {
    ZeroMemory(b);
    double wGold = 0.0, wIndex = 0.0, investedGold = 0.0, investedIndex = 0.0;
+   bool   unvalued = false;
    long newestGoldTime = -1, newestIndexTime = -1;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
@@ -361,10 +363,13 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
       b.profit     += PositionGetDouble(POSITION_PROFIT);
       b.swap       += PositionGetDouble(POSITION_SWAP);
       b.commission += vol * CommissionRate(sym) * 2.0;
+      double perLot = NotionalPerLot(sym, open);
+      if(perLot <= 0.0)
+         unvalued = true;
       if(sym == InpGoldSymbol)
-         investedGold  += vol * NotionalPerLot(sym, open);
+         investedGold  += vol * perLot;
       else
-         investedIndex += vol * NotionalPerLot(sym, open);
+         investedIndex += vol * perLot;
       if(sym == InpGoldSymbol)
         {
          b.nGold++;
@@ -391,7 +396,8 @@ void ReadBasket(Basket &b, const double bidGold, const double bidIndex)
    b.avgGold  = (b.volGold  > 0.0) ? wGold  / b.volGold  : 0.0;
    b.avgIndex = (b.volIndex > 0.0) ? wIndex / b.volIndex : 0.0;
    b.pl       = b.profit + (InpIncludeSwap ? b.swap : 0.0) - b.commission;
-   b.invested = investedGold + investedIndex;
+   b.invested      = investedGold + investedIndex;
+   b.investedValid = (!unvalued && b.invested > 0.0);
    b.notional = b.volGold  * NotionalPerLot(InpGoldSymbol,  bidGold)
               + b.volIndex * NotionalPerLot(InpIndexSymbol, bidIndex);
   }
@@ -827,7 +833,7 @@ void EndCycle(const int reason)
 
 int CheckExit(const Basket &b, const MqlTick &tg, const MqlTick &ti)
   {
-   if(b.invested > 0.0 && b.pl >= InpBasketTPPct / 100.0 * b.invested)
+   if(b.investedValid && b.pl >= InpBasketTPPct / 100.0 * b.invested)
       return GLFX_EXIT_TP;
    if(InpDivergencePct <= 0.0)
       return GLFX_EXIT_NONE;
@@ -860,7 +866,7 @@ void TryAddition(const Basket &b, const MqlTick &tg, const MqlTick &ti)
      }
    bool trigger = false;
    if(InpAddTriggerMode == GLFX_ADD_BASKET_LOSS)
-      trigger = (b.invested > 0.0 && b.pl <= g_plAtLastFill - InpAddTriggerPct / 100.0 * b.invested);
+      trigger = (b.investedValid && b.pl <= g_plAtLastFill - InpAddTriggerPct / 100.0 * b.invested);
    else if(g_lastFillGold > 0.0 && g_lastFillIndex > 0.0)
      {
       double dg = (tg.bid - g_lastFillGold)  / g_lastFillGold  * 100.0;
