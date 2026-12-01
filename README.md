@@ -65,7 +65,7 @@ base version: that is exactly what H1 tests. Full rules and parameters: [docs/sp
 |---|---|
 | Platform | MetaTrader 5 strategy tester, **every tick based on real ticks**, 0 ms execution delay (delay tested separately) |
 | Data | Dukascopy tick history imported as MT5 custom symbols `XAUUSD_2` and `USA_500_Index_2` (server clock GMT+2 with EU DST). The data is licensed and **not included** in this repository |
-| Period | 2013-10-15 to 2026-10-09: the index data before has no spread (2012-13) or day-long gaps (last one 11-15 Oct 2013) |
+| Period | 2013-10-16 to 2026-10-09: the index data before has no spread (2012-13) or day-long gaps (last one 11-15 Oct 2013) |
 | Account | 10,000 USD for the main runs, one 1,000 USD control run, leverage 1:30 |
 | Costs | Spread from the tick data; commission as on a Tickmill Raw account (3 USD per lot per side on gold, 0 on indices); financing = historical federal funds rate + the broker's markup ([docs/costs.md](docs/costs.md)) |
 | Position size | Fixed: 0.01 lot of gold plus the equal-value index leg, multiplied on each addition. No money management in this study, so the martingale itself is what is measured |
