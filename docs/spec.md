@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 0.4 (draft for review). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 0.5 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -17,7 +17,7 @@ Version 0.4 (draft for review). Written by Claude (Claude Code) from Piotr's des
 
 ## 2. Trading rules (mode 0, martingale)
 
-All checks run on every tick of either symbol, and only when both symbols have a quote no older than
+All checks run on every tick of the chart symbol (gold, with far more than one tick per second in active hours), and only when both symbols have a quote no older than
 `InpMaxQuoteAgeSec`. Exits are checked before additions.
 
 **Entry (level 0).** When the EA holds no position, `InpRestartDelaySec` has passed since it confirmed the previous
@@ -47,7 +47,9 @@ free margin). If the margin is not there, the addition is skipped and logged onc
 left to double with" state. `InpMaxLevels = 0` means no limit (the base test); a positive value caps the level.
 
 **No stop loss** in the base version. The broker's stop-out (the margin level set for the account; the tester applies it too) is the only forced end.
-When even the base basket can no longer be opened, the EA logs it and stays idle.
+When even the base basket can no longer be opened, the EA logs it and stays idle. After a stop-out deal the EA closes
+what is left of the basket and stops trading for the rest of the run, so nothing after a wipe-out is mistaken for a
+recovery.
 
 **Incomplete basket.** Legs are sent gold first, then index, each with at most `InpMaxRetries` attempts
 `InpRetryDelayMs` apart (requote, price changed, off quotes; every attempt logged). If the second leg still fails, the
@@ -107,7 +109,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 ## 6. Engineering rules (demo- and live-ready)
 
 - No tester-only lock; identical trading logic in the tester and on an account. `OnInit` checks that trading is
-  allowed, both symbols exist and are selected, and the account is hedging; it fails with a clear message otherwise.
+  allowed, both symbols exist and are selected, and the account is retail hedging or netting (exchange accounts are refused); it fails with a clear message
+  otherwise. On a netting account an addition enlarges the single position per symbol.
 - Filling mode taken from `SYMBOL_FILLING_MODE`; prices normalised to `SYMBOL_DIGITS`; return codes handled with
   bounded retries.
 - State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
@@ -123,7 +126,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
     `Print` and file call against these rules.
 - `OnDeinit` prints a summary: cycles, exit reasons, maximum level, maximum exposure (notional / balance), lowest
   margin level, additions skipped for margin.
-- `OnTester` returns net profit / maximum equity drawdown, and **−1 if any stop-out deal occurred**, so every row of
+- `OnTester` returns net profit / maximum equity drawdown, and **−100 if any stop-out deal occurred** (the ratio itself is never
+  below −1, because a final loss cannot exceed the maximum drawdown), so every row of
   the optimisation table says whether that parameter set wiped out the account.
 
 ## 7. Experiment design
@@ -155,7 +159,7 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, M1 c
 
 ### Family rule (fixed now, before any map is seen)
 
-1. A grid point **qualifies** if, in all three selection maps, it has no stop-out (`OnTester` ≥ 0), and in at least
+1. A grid point **qualifies** if, in all three selection maps, it has no stop-out (`OnTester` > −100), and in at least
    two of the three blocks its net profit / maximum equity drawdown is higher than that of buy and hold in the same
    block (the same ratio, computed by the EA in mode 1).
 2. A qualifying point is a **plateau centre** if every direct neighbour in the grid (one step up or down in one input,
