@@ -8,9 +8,9 @@ answer and get their own spec, selection blocks and checking blocks.
 1. Study #1 runs to the end on the current EA and answers H1: do all families eventually wipe the account?
 2. **If yes:** add a parametrised **basket stop loss** (% of equity) or a **cap on the number of additions**
    (`InpMaxLevels`, already in the EA, 0 = no cap in study #1) and backtest again under a new spec.
-   An earlier single-instrument martingale lost even with limits and a maximum level and was rejected (15 Oct 2026).
+   An earlier martingale family lost even with limits and a maximum level and was rejected (15 Oct 2026).
    This one may differ because it rests on the assumption that gold and the S&P 500 both rise in the long run and
-   are not strongly correlated, so a basket of the two should recover more often than one instrument.
+   are not strongly correlated, so a basket of the two may recover where the earlier one did not.
 3. **If a family shows an edge** in the checking blocks: consider a **trailing take profit** (once the basket is at
    +X% of the invested notional, the exit trails its best P/L at a distance of Y%).
 
