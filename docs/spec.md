@@ -203,6 +203,40 @@ Common settings: deposit 10,000 USD, leverage 1:30, real ticks, 0 ms delay, fina
 3. Piotr chooses **up to three families** among the plateau centres. If there is no plateau centre, step 3 is
    skipped and H2 is answered "no" for this grid.
 
+### Amendment 1: grid extension (2 December 2026, after the three selection maps; Piotr's go-ahead)
+
+The three maps (results/S1-S3) put the most robust plateau centres at edges of the grid: the divergence cut at its
+upper value (3%: 327 of 586 centres), the addition trigger at its upper end (2.25-3%: 336 centres) and the take profit
+at its upper value (1%). In S3 (2020-2022) the stop-out share falls from 86% at a 0.5% trigger to 3-4% at 2.25% and
+3%, and from 53% without a divergence cut to 14% with one. The extension asks whether the robust region continues
+beyond those edges, so that a family is not chosen at a border it may only seem to sit on.
+
+Extension grid, run as one native full-grid map in each of S1, S2 and S3 with everything else as in §7
+(5 × 1 × 9 × 5 × 3 = 675 points per block):
+
+| Input | Values |
+|---|---|
+| `InpMultiplier` | 1.0 to 2.0, step 0.25 (5) |
+| `InpAddTriggerMode` | 0 only (basket loss): the strongest centres are mode 0; mode 1 is not extended |
+| `InpAddTriggerPct` | 2.0 to 4.0, step 0.25 (9) |
+| `InpBasketTPPct` | 0.5 to 1.5, step 0.25 (5) |
+| `InpDivergencePct` | 3.0 to 6.0, step 1.5 (3) |
+
+- **Overlap as a check:** 100 points (mode 0, trigger 2.0-3.0, TP 0.5-1.0, cut 3%) are in both grids. MT5 runs are
+  deterministic, so each must match the original map exactly; any difference is reported and stops the selection.
+- **Family rule on the union:** the rule above applies unchanged to the union of the two grids. A neighbour is one
+  step in one input along the union's evenly spaced values (trigger step 0.25 up to 4.0, TP step 0.25 up to 1.5, cut
+  0 / 1.5 / 3 / 4.5 / 6); a neighbour that was never computed (e.g. mode 1 above a 3% trigger, or any point outside
+  both grids) counts as outside the grid, as at the original edges.
+- **Not extended:** a multiplier above 2.0 (stop-outs rise with the multiplier in S3) or below 1.0 (shrinking
+  additions are a different strategy), and triggers below 0.5%.
+- **Limitation:** more points means more chances for a lucky plateau; the checking blocks C1-C4, which no map has
+  seen, remain the test. The S2 and S3 maps ran all 1,320 sets, but Factory marked those jobs INTERRUPTED because MT5
+  re-ran a few passes that had failed (no disk space, history processing error); the data are used on Piotr's
+  decision and each map's top row was re-run and matched by hand (results/S2, results/S3).
+
+Budget: 2,025 passes (about 1.5 h for S1, 7 h for S2 and 10 h for S3 on 21-22 agents).
+
 ### Answers
 
 - **H1:** the share of the 1,320 parameter sets that end in a stop-out on the full continuous history (step 4), shown
