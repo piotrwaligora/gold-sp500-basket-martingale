@@ -12,7 +12,7 @@ results file in its evidence; the research-b checker therefore reports the map N
 NIEPOTWIERDZONE (nothing to compare with). A re-collection from the MT5 cache failed (runner error) and a full
 re-run was cancelled: on 2 Dec Piotr decided to use these data.
 
-What still holds: the MT5 XML (SHA-256 `8e920f2cb8296ce37b4a56078341e98bba0f10037dc8879c7a965deac905eb3`) has 1,320
+What still holds: the MT5 XML (SHA-256 `8e920f2cb8296ce37b4a56078341e98bba0f10037dc8879c7a965deac905eb35`) has 1,320
 unique parameter sets covering the grid, and the winner re-run S2-run1 (job checked ZGODNE by Factory) matches its
 pass by hand to the cent: MT5 net 2,792.33 USD (2,727.89 + 64.44 profile commission added by the checker),
 1,232 deals, equity DD 4.95%. Buy and hold (S2-BH) is ZGODNE.

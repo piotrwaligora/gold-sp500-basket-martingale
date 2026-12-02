@@ -9,3 +9,6 @@ glfx-s1b,S1-run1,backtest,2013-10-16,2014-12-31,fd57e21d,e73f1903,bae6e6d,gold -
 glfx-s2,S2-BH,backtest,2016-01-01,2018-12-31,307360b8,95f297e9,ea0846b,gold -1.99 / index -3.68 %/yr,ZGODNE,buy and hold S2
 glfx-s2,S2-map,optimization,2016-01-01,2018-12-31,7793bbc6,499d44cf,ea0846b,gold -1.99 / index -3.68 %/yr,NIEZGODNE (Factory job INTERRUPTED),"1,320 successful passes; one pass failed once (no disk space) and was re-run; used on Piotr's decision, see results/S2/README.md"
 glfx-s2,S2-run1,backtest,2016-01-01,2018-12-31,23075df9,27d3dc75,ea0846b,gold -1.99 / index -3.68 %/yr,NIEPOTWIERDZONE (map not checkable),top row of S2-map (pass 773); matches the XML to the cent by hand
+glfx-s3,S3-BH,backtest,2020-01-01,2022-12-31,07384e3a,3a03f97c,c00570f,gold -1.63 / index -3.32 %/yr,ZGODNE,buy and hold S3
+glfx-s3,S3-map,optimization,2020-01-01,2022-12-31,eff83b37,4f43f64f,c00570f,gold -1.63 / index -3.32 %/yr,NIEZGODNE (Factory job INTERRUPTED),"1,320 successful passes; 13 failed once and were re-run; used as for S2, see results/S3/README.md"
+glfx-s3,S3-run1,backtest,2020-01-01,2022-12-31,7afe4510,c7d0bd53,c00570f,gold -1.63 / index -3.32 %/yr,NIEPOTWIERDZONE (map not checkable),top row of S3-map (pass 184); matches the XML to the cent by hand

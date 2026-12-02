@@ -1,0 +1,190 @@
+{
+  "order_id": "glfx-s3",
+  "runs": [
+    {
+      "name": "S3-BH",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "07384e3a-2558-4d6f-9e3e-09e459cfad6a",
+      "job_id": "3a03f97c5e3b42ad91a069975159ca18",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 2 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −269,96 zamiast swapu testera −271,41"
+      ],
+      "trades": 2,
+      "places": 2,
+      "variants": {
+        "spread": "589.83",
+        "spread + prowizja": "589.770",
+        "spread + prowizja + swap testera": "318.360",
+        "spread + prowizja + finansowanie historyczne": "319.810"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2020": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.030",
+          "spread + prowizja + swap testera": "-0.030",
+          "spread + prowizja + finansowanie historyczne": "-0.030"
+        },
+        "2022": {
+          "spread": "589.83",
+          "spread + prowizja": "589.800",
+          "spread + prowizja + swap testera": "318.390",
+          "spread + prowizja + finansowanie historyczne": "319.840"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S3-map",
+      "kind": "optimization",
+      "status": "NIEZGODNE",
+      "task_id": "eff83b37-89b8-4b25-ae6e-b2fc211aebfe",
+      "job_id": "4f43f64f1cec449b95a8087fc400afc4",
+      "problems": [
+        {
+          "status": "NIEZGODNE",
+          "message": "job 4f43f64f: FAILED / INTERRUPTED (oczekiwano COMPLETED / PASSED)"
+        },
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "brak dowodu: wyniki optymalizacji (XML) (None)"
+        }
+      ],
+      "notes": [],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S3-run1",
+      "kind": "backtest",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "7afe4510-1a64-4b6d-b89e-996f1c95f691",
+      "job_id": "c7d0bd533c8c40e9a9abfcbc851fefac",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "porównanie z optymalizacją S3-map: optymalizacja niepotwierdzona"
+        }
+      ],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 920 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −789,39 zamiast swapu testera −697,17"
+      ],
+      "trades": 920,
+      "places": 2,
+      "variants": {
+        "spread": "13079.90",
+        "spread + prowizja": "13036.280",
+        "spread + prowizja + swap testera": "12339.110",
+        "spread + prowizja + finansowanie historyczne": "12246.890"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2020": {
+          "spread": "6495.76",
+          "spread + prowizja": "6472.450",
+          "spread + prowizja + swap testera": "6278.110",
+          "spread + prowizja + finansowanie historyczne": "6306.480"
+        },
+        "2021": {
+          "spread": "2052.80",
+          "spread + prowizja": "2046.500",
+          "spread + prowizja + swap testera": "1887.720",
+          "spread + prowizja + finansowanie historyczne": "1928.420"
+        },
+        "2022": {
+          "spread": "4531.34",
+          "spread + prowizja": "4517.330",
+          "spread + prowizja + swap testera": "4173.280",
+          "spread + prowizja + finansowanie historyczne": "4011.990"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {
+    "bh": {
+      "years": {
+        "2020": {
+          "runs": [
+            "S3-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0.00",
+            "spread + prowizja": "-0.030",
+            "spread + prowizja + swap testera": "-0.030",
+            "spread + prowizja + finansowanie historyczne": "-0.030"
+          }
+        },
+        "2021": {
+          "runs": [
+            "S3-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2022": {
+          "runs": [
+            "S3-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "589.83",
+            "spread + prowizja": "589.800",
+            "spread + prowizja + swap testera": "318.390",
+            "spread + prowizja + finansowanie historyczne": "319.840"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 3,
+      "in_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 3,
+        "spread + prowizja": 3,
+        "spread + prowizja + swap testera": 3,
+        "spread + prowizja + finansowanie historyczne": 3
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}
