@@ -1,0 +1,123 @@
+{
+  "order_id": "glfx-s2",
+  "note": "greenLabFx study #1, selection block S2 2016-01-01..2018-12-31 on EA v1.03, per docs/spec.md §7: buy and hold (S2-BH) and the native full-grid map (S2-map, 1,320 points, criterion custom = OnTester: net / max equity DD; -100 stop-out; -10 no basket), same grid as S1 (glfx-s1b). Financing: S2 block rates XAUUSD_2 -1.99/0.17, USA_500_Index_2 -3.68/-1.52 (long/short), set and verified by Set-GlfxSwap before the runs. Winner RUN appended after the map (same_pass_of). Tasks: S2-BH 307360b8 (ZGODNE, OnTester 0.5560), S2-map 7793bbc6. S2-map 7793bbc6 computed all 1,320 passes (MT5: 1,321 total, 1,320 successful; pass 805 failed once with 'no disk space in ticks generating function' and was re-run), but Factory marked the job INTERRUPTED (PASS_BUDGET: total passes > 1,320). Piotr (2 Dec): use these data; reruns 03b04be3 (runner error) and 547fd0bf (cancelled) dropped. Winner RUN S2-run1 = top row (pass 773).",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "ea0846b",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketTPPct": 0.5,
+    "InpDivergencePct": 1.5,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000
+  },
+  "runs": [
+    {
+      "name": "S2-BH",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "bh",
+      "params_override": {
+        "InpMode": 1
+      }
+    },
+    {
+      "name": "S2-map",
+      "kind": "optimization",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "mode": "complete",
+      "criterion": "custom",
+      "optimize": {
+        "InpMultiplier": {
+          "start": 1.0,
+          "step": 0.25,
+          "stop": 2.0
+        },
+        "InpAddTriggerMode": {
+          "start": 0,
+          "step": 1,
+          "stop": 1
+        },
+        "InpAddTriggerPct": {
+          "start": 0.5,
+          "step": 0.25,
+          "stop": 3.0
+        },
+        "InpBasketTPPct": {
+          "start": 0.25,
+          "step": 0.25,
+          "stop": 1.0
+        },
+        "InpDivergencePct": {
+          "start": 0.0,
+          "step": 1.5,
+          "stop": 3.0
+        }
+      }
+    },
+    {
+      "name": "S2-run1",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "same_pass_of": "S2-map",
+      "params_override": {
+        "InpMultiplier": 1.75,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 0.5,
+        "InpBasketTPPct": 1.0,
+        "InpDivergencePct": 1.5
+      }
+    }
+  ],
+  "financing": {
+    "swap_mode": 5,
+    "rate_series": "data/fred/DFF.csv",
+    "rate_series_sha256": "65bffaeafa0de1aa426ec8247654084f3d228eeb3660a639127be9661d17837f",
+    "symbols": {
+      "XAUUSD_2": {
+        "long": -1.99,
+        "short": 0.17,
+        "markup": 0.91
+      },
+      "USA_500_Index_2": {
+        "long": -3.68,
+        "short": -1.52,
+        "markup": 2.6
+      }
+    }
+  }
+}

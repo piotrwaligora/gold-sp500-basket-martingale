@@ -1,0 +1,190 @@
+{
+  "order_id": "glfx-s2",
+  "runs": [
+    {
+      "name": "S2-BH",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "307360b8-6763-47ac-bda6-53a352c21ffb",
+      "job_id": "95f297e9cd894fa9a7b8032c6cfc1086",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 2 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −219,32 zamiast swapu testera −219,50"
+      ],
+      "trades": 2,
+      "places": 2,
+      "variants": {
+        "spread": "467.80",
+        "spread + prowizja": "467.740",
+        "spread + prowizja + swap testera": "248.240",
+        "spread + prowizja + finansowanie historyczne": "248.420"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2016": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.030",
+          "spread + prowizja + swap testera": "-0.030",
+          "spread + prowizja + finansowanie historyczne": "-0.030"
+        },
+        "2018": {
+          "spread": "467.80",
+          "spread + prowizja": "467.770",
+          "spread + prowizja + swap testera": "248.270",
+          "spread + prowizja + finansowanie historyczne": "248.450"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2-map",
+      "kind": "optimization",
+      "status": "NIEZGODNE",
+      "task_id": "7793bbc6-4daa-4029-8b99-35fb7125ece3",
+      "job_id": "499d44cf76f24a72a8db1bc14ce9ecb4",
+      "problems": [
+        {
+          "status": "NIEZGODNE",
+          "message": "job 499d44cf: FAILED / INTERRUPTED (oczekiwano COMPLETED / PASSED)"
+        },
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "brak dowodu: wyniki optymalizacji (XML) (None)"
+        }
+      ],
+      "notes": [],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2-run1",
+      "kind": "backtest",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "23075df9-9b4f-491c-881a-00673b3db004",
+      "job_id": "27d3dc75f2664092a6a29d6c59718817",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "porównanie z optymalizacją S2-map: optymalizacja niepotwierdzona"
+        }
+      ],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 1232 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −383,91 zamiast swapu testera −379,27"
+      ],
+      "trades": 1232,
+      "places": 2,
+      "variants": {
+        "spread": "3171.60",
+        "spread + prowizja": "3107.160",
+        "spread + prowizja + swap testera": "2727.890",
+        "spread + prowizja + finansowanie historyczne": "2723.250"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2016": {
+          "spread": "1116.62",
+          "spread + prowizja": "1093.970",
+          "spread + prowizja + swap testera": "976.650",
+          "spread + prowizja + finansowanie historyczne": "1004.940"
+        },
+        "2017": {
+          "spread": "699.29",
+          "spread + prowizja": "691.310",
+          "spread + prowizja + swap testera": "559.760",
+          "spread + prowizja + finansowanie historyczne": "563.060"
+        },
+        "2018": {
+          "spread": "1355.69",
+          "spread + prowizja": "1321.880",
+          "spread + prowizja + swap testera": "1191.480",
+          "spread + prowizja + finansowanie historyczne": "1155.250"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {
+    "bh": {
+      "years": {
+        "2016": {
+          "runs": [
+            "S2-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0.00",
+            "spread + prowizja": "-0.030",
+            "spread + prowizja + swap testera": "-0.030",
+            "spread + prowizja + finansowanie historyczne": "-0.030"
+          }
+        },
+        "2017": {
+          "runs": [
+            "S2-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2018": {
+          "runs": [
+            "S2-BH"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "467.80",
+            "spread + prowizja": "467.770",
+            "spread + prowizja + swap testera": "248.270",
+            "spread + prowizja + finansowanie historyczne": "248.450"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 3,
+      "in_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 3,
+        "spread + prowizja": 3,
+        "spread + prowizja + swap testera": 3,
+        "spread + prowizja + finansowanie historyczne": 3
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}
