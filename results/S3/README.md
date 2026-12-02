@@ -35,9 +35,9 @@ Stop-outs by input (of 120 / 264 / 440 sets per value):
 - **Multiplier:** ×1.0 9 (3%), ×1.25 60, ×1.5 86, ×1.75 95, ×2.0 108 (41%).
 - Take profit and trigger mode: no clear effect (79-95 and 178-180).
 
-143 of the 148 stop-outs counted in the first 369 passes were sets that had survived S1 and S2: S3 is the block that
-separates robust settings from fragile ones. (A partial export after 369 passes showed 40% stop-outs; the full map
-has 27%, because stop-outs finish sooner and were over-represented early.)
+339 of the 358 S3 stop-outs are sets that survived both S1 and S2 (every S1 or S2 stop-out also stops out in S3):
+S3 is the block that separates robust settings from fragile ones. (A partial export after 369 passes showed 40%
+stop-outs; the full map has 27%, because stop-outs finish sooner and were over-represented early.)
 
 Top row: pass 184 (×2.0, basket-loss trigger 2.25%, TP 0.5%, no cut), ratio 4.15, 12,383 USD at 14.3% DD.
 
