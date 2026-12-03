@@ -1,0 +1,94 @@
+{
+  "order_id": "glfx-e3",
+  "note": "greenLabFx study #1, spec amendment 1 (PR #12): grid extension map S3-ext on block S3 2020-01-01..2022-12-31, EA v1.03, mode 0 (basket loss) fixed, multiplier 1-2/0.25, trigger 2-4/0.25, TP 0.5-1.5/0.25, cut 3-6/1.5 = 675 points; criterion custom. Financing: S3 block rates XAUUSD_2 -1.63/-0.20, USA_500_Index_2 -3.32/-1.89 (long/short), set by Set-GlfxSwap before the run.",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "da526fc",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketTPPct": 0.5,
+    "InpDivergencePct": 1.5,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000
+  },
+  "runs": [
+    {
+      "name": "S3-ext",
+      "kind": "optimization",
+      "from": "2020-01-01",
+      "to": "2022-12-31",
+      "mode": "complete",
+      "criterion": "custom",
+      "optimize": {
+        "InpMultiplier": {
+          "start": 1.0,
+          "step": 0.25,
+          "stop": 2.0
+        },
+        "InpAddTriggerPct": {
+          "start": 2.0,
+          "step": 0.25,
+          "stop": 4.0
+        },
+        "InpBasketTPPct": {
+          "start": 0.5,
+          "step": 0.25,
+          "stop": 1.5
+        },
+        "InpDivergencePct": {
+          "start": 3.0,
+          "step": 1.5,
+          "stop": 6.0
+        }
+      }
+    }
+  ],
+  "financing": {
+    "swap_mode": 5,
+    "rate_series": "data/fred/DFF.csv",
+    "rate_series_sha256": "65bffaeafa0de1aa426ec8247654084f3d228eeb3660a639127be9661d17837f",
+    "symbols": {
+      "XAUUSD_2": {
+        "long": -1.63,
+        "short": -0.2,
+        "markup": 0.91
+      },
+      "USA_500_Index_2": {
+        "long": -3.32,
+        "short": -1.89,
+        "markup": 2.6
+      }
+    }
+  }
+}
