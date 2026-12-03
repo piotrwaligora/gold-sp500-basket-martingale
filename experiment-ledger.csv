@@ -12,3 +12,9 @@ glfx-s2,S2-run1,backtest,2016-01-01,2018-12-31,23075df9,27d3dc75,ea0846b,gold -1
 glfx-s3,S3-BH,backtest,2020-01-01,2022-12-31,07384e3a,3a03f97c,c00570f,gold -1.63 / index -3.32 %/yr,ZGODNE,buy and hold S3
 glfx-s3,S3-map,optimization,2020-01-01,2022-12-31,eff83b37,4f43f64f,c00570f,gold -1.63 / index -3.32 %/yr,NIEZGODNE (Factory job INTERRUPTED),"1,320 successful passes; 13 failed once and were re-run; used as for S2, see results/S3/README.md"
 glfx-s3,S3-run1,backtest,2020-01-01,2022-12-31,7afe4510,c7d0bd53,c00570f,gold -1.63 / index -3.32 %/yr,NIEPOTWIERDZONE (map not checkable),top row of S3-map (pass 184); matches the XML to the cent by hand
+glfx-e3,S3-ext,optimization,2020-01-01,2022-12-31,84c40106,8b320442,da526fc,gold -1.63 / index -3.32 %/yr,NIEZGODNE (Factory job INTERRUPTED),"675 successful passes, one re-run; amendment 1; 75 overlap points identical to S3-map"
+glfx-e2,S2-ext,optimization,2016-01-01,2018-12-31,d901653f,276639f4,da526fc,gold -1.99 / index -3.68 %/yr,NIEPOTWIERDZONE (no run in order),"675 passes, job COMPLETED/PASSED; 75 overlap points identical to S2-map"
+glfx-e1,S1-ext,optimization,2013-10-16,2014-12-31,54718c5b,f87f7b44,adb2aa9,gold -1.00 / index -2.69 %/yr,ZGODNE,"675 passes; confirmed by S1-famA; first attempt b20e0e4e runner error"
+glfx-e1,S1-famA,backtest,2013-10-16,2014-12-31,25211281,5c50f231,adb2aa9,gold -1.00 / index -2.69 %/yr,ZGODNE,family A proposal re-run (same_pass_of S1-ext)
+glfx-fa2,S2-famA,backtest,2016-01-01,2018-12-31,094c028f,097d35b0,adb2aa9,gold -1.99 / index -3.68 %/yr,ZGODNE,family A; matches S2-ext by hand
+glfx-fa3,S3-famA,backtest,2020-01-01,2022-12-31,1144b176,e0bcd187,adb2aa9,gold -1.63 / index -3.32 %/yr,ZGODNE,family A; matches S3-ext by hand

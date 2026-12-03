@@ -222,7 +222,7 @@ Extension grid, run as one native full-grid map in each of S1, S2 and S3 with ev
 | `InpBasketTPPct` | 0.5 to 1.5, step 0.25 (5) |
 | `InpDivergencePct` | 3.0 to 6.0, step 1.5 (3) |
 
-- **Overlap as a check:** 100 points (mode 0, trigger 2.0-3.0, TP 0.5-1.0, cut 3%) are in both grids. MT5 runs are
+- **Overlap as a check:** 75 points (mode 0, multiplier 1.0-2.0, trigger 2.0-3.0, TP 0.5-1.0, cut 3%) are in both grids (erratum: first written as 100). MT5 runs are
   deterministic, so each must match the original map exactly; any difference is reported and stops the selection.
 - **Family rule on the union:** the rule above applies unchanged to the union of the two grids. A neighbour is one
   step in one input along the union's evenly spaced values (trigger step 0.25 up to 4.0, TP step 0.25 up to 1.5, cut
