@@ -18,3 +18,19 @@ glfx-e1,S1-ext,optimization,2013-10-16,2014-12-31,54718c5b,f87f7b44,adb2aa9,gold
 glfx-e1,S1-famA,backtest,2013-10-16,2014-12-31,25211281,5c50f231,adb2aa9,gold -1.00 / index -2.69 %/yr,ZGODNE,family A proposal re-run (same_pass_of S1-ext)
 glfx-fa2,S2-famA,backtest,2016-01-01,2018-12-31,094c028f,097d35b0,adb2aa9,gold -1.99 / index -3.68 %/yr,ZGODNE,family A; matches S2-ext by hand
 glfx-fa3,S3-famA,backtest,2020-01-01,2022-12-31,1144b176,e0bcd187,adb2aa9,gold -1.63 / index -3.32 %/yr,ZGODNE,family A; matches S3-ext by hand
+glfx-c1,C1-BH,backtest,2015-01-01,2015-12-31,53fe3b97,49deec0f,6a19083,gold -1.05 / index -2.74 %/yr,ZGODNE,checking block; buy and hold
+glfx-c1,C1-A,backtest,2015-01-01,2015-12-31,a100b9a0,18a04ef3,6a19083,gold -1.05 / index -2.74 %/yr,ZGODNE,checking block; family A
+glfx-c1,C1-B,backtest,2015-01-01,2015-12-31,a924d3e4,885fdf5b,6a19083,gold -1.05 / index -2.74 %/yr,ZGODNE,checking block; family B
+glfx-c1,C1-C,backtest,2015-01-01,2015-12-31,a4307396,1e31543f,6a19083,gold -1.05 / index -2.74 %/yr,ZGODNE,checking block; family C
+glfx-c2,C2-BH,backtest,2019-01-01,2019-12-31,2fbd69c7,d7add25c,6a19083,gold -3.07 / index -4.76 %/yr,ZGODNE,checking block; buy and hold
+glfx-c2,C2-A,backtest,2019-01-01,2019-12-31,c0ebf5ee,1932c414,6a19083,gold -3.07 / index -4.76 %/yr,ZGODNE,checking block; family A
+glfx-c2,C2-B,backtest,2019-01-01,2019-12-31,a01df32a,3c69bcc2,6a19083,gold -3.07 / index -4.76 %/yr,ZGODNE,checking block; family B
+glfx-c2,C2-C,backtest,2019-01-01,2019-12-31,8610deb5,7aca0dfc,6a19083,gold -3.07 / index -4.76 %/yr,ZGODNE,checking block; family C
+glfx-c3,C3-BH,backtest,2023-01-01,2025-12-31,b5845e1c,deab2e73,6a19083,gold -5.71 / index -7.40 %/yr,ZGODNE,checking block; buy and hold
+glfx-c3,C3-A,backtest,2023-01-01,2025-12-31,f454e1e7,f7c97883,6a19083,gold -5.71 / index -7.40 %/yr,ZGODNE,checking block; family A
+glfx-c3,C3-B,backtest,2023-01-01,2025-12-31,a02078df,303bc7e3,6a19083,gold -5.71 / index -7.40 %/yr,ZGODNE,checking block; family B
+glfx-c3,C3-C,backtest,2023-01-01,2025-12-31,a0795d14,ecde0984,6a19083,gold -5.71 / index -7.40 %/yr,ZGODNE,checking block; family C
+glfx-c4,C4-BH,backtest,2026-01-01,2026-10-09,d32e310a,5f1ab1b6,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; buy and hold
+glfx-c4,C4-A,backtest,2026-01-01,2026-10-09,5ae07d91,6524c01a,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family A
+glfx-c4,C4-B,backtest,2026-01-01,2026-10-09,7938eff6,2010b585,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family B
+glfx-c4,C4-C,backtest,2026-01-01,2026-10-09,dfdffd3e,5597ce57,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family C
