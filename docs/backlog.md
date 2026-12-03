@@ -3,6 +3,14 @@
 The roadmap after study #1 and ideas that are **not** part of it (docs/spec.md v1.0). They change the hypothesis, so they wait for its
 answer and get their own spec, selection blocks and checking blocks.
 
+## Success criterion for any EA (decided by Piotr, 3 Dec 2026)
+
+Real money will go either into a monthly S&P 500 purchase plan, gold + S&P 500, or an EA - and an EA only if it has
+a real edge. An EA is worth running (VPS, maintenance, the risk of a frozen terminal) only if, on the same years and
+costs, it beats **monthly S&P 500 purchases by at least 4 percentage points a year** with a **maximum drawdown of at
+most 30%**. If nothing reaches that, the answer is the monthly S&P 500 plan and forex is dropped - an acceptable
+result. Study #3's monthly-purchase backtest is therefore the benchmark and is run early.
+
 ## Roadmap (decided by Piotr, 1 and 3 Dec 2026)
 
 ### Study #1 (this repository, docs/spec.md v1.0 + amendment 1)
