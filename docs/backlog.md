@@ -121,6 +121,8 @@ All seven variants were then run once over the whole period (table above).
 
 ### Study #2: the same basket martingale with protections, for every family A-G (next)
 
+Spec: `docs/study2-spec.md` v1.0 (4 Dec 2026), written, **not started** until Piotr's go.
+
 A new EA version and a new spec with two parametrised protections, then the whole backtest flow again on the same
 selection and checking blocks as study #1 (S1-S3, C1-C4), with families and criterion frozen before any checking
 block:
