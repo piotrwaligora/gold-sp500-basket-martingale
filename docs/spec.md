@@ -1,6 +1,6 @@
 # Specification: EA and first experiment
 
-Version 1.0 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
+Version 1.04 (implemented in `MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5`). Written by Claude (Claude Code) from Piotr's design; Piotr approves every change.
 
 ## 1. Terms
 
@@ -32,10 +32,14 @@ cycle closed, trading is allowed on both symbols and the server time is outside 
 1. **Take profit:** basket P/L ≥ `InpBasketTPPct` % of the invested notional ("the whole basket is up X%").
 2. **Divergence cut** (only if `InpDivergencePct` > 0): one leg's move ≥ +`InpDivergencePct` % and the other leg's move
    ≤ −`InpDivergencePct` %, whatever the basket P/L.
-3. **Breakeven exit** (only if `InpDivergencePct` > 0, level ≥ 1): basket P/L ≥ 0.
+3. **Basket cut** (`basket_cut`, only if `InpBasketCutPct` > 0). The EA closes both legs when basket P/L falls to
+   or below −`InpBasketCutPct` % of account equity recorded just after both legs of the initial entry filled.
+   The `InpCutPauseHours` pause starts when the EA confirms the basket is flat. A new basket can open once both
+   the pause and `InpRestartDelaySec` have elapsed. See [study #2, section 2](study2-spec.md#2-protections-ea-v104).
+4. **Breakeven exit** (only if `InpDivergencePct` > 0, level ≥ 1): basket P/L ≥ 0.
 
 `InpDivergencePct` is Piotr's param1 switch and its threshold in one input: 0 turns both the divergence cut
-and the breakeven exit off, and the EA then holds until the take profit or the broker's stop-out.
+and the breakeven exit off. The take profit, any enabled basket cut and the broker's stop-out still apply.
 
 **Addition** (level n → n+1), when no exit fired:
 - `InpAddTriggerMode = 0` (basket loss): basket P/L ≤ P/L at the last entry or addition − `InpAddTriggerPct` % of the
@@ -96,6 +100,8 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpAddTriggerMode` | enum | 0 | 0 basket loss % of the invested notional, 1 average price drop % (param4 mode) |
 | `InpAddTriggerPct` | double | 5 | Addition trigger (param4) |
 | `InpMaxLevels` | int | 0 | 0 = unlimited |
+| `InpBasketCutPct` | double | 0.0 | Basket loss threshold as a percentage of first-fill equity, from 0 inclusive to 100 exclusive. Zero disables the cut. |
+| `InpCutPauseHours` | int | 24 | Hours to wait after a confirmed basket cut. Zero allows entry after the usual restart delay. |
 | `InpBasketTPPct` | double | 1.0 | Take profit, % of the invested notional (param3) |
 | `InpDivergencePct` | double | 3 | Divergence threshold per leg; 0 = divergence cut and breakeven exit off (param1) |
 | `InpRestartDelaySec` | int | 10 | Wait after a cycle is confirmed closed |
@@ -110,8 +116,9 @@ Enums are defined in the main `.mq5` file and always set **numerically** in test
 | `InpRetryDelayMs` | int | 500 | Pause between attempts |
 | `InpRetryCooldownSec` | int | 60 | Wait after a failed basket entry or addition |
 | `InpMaxLogLines` | int | 20000 | Hard cap on printed lines per run (§6) |
+| `InpRunTag` | string | `""` | A non-empty tag enables the per-pass tester CSV in `Common\Files\glfx_s2\<tag>_<maxlevels>_<cut>.csv`. |
 
-Thresholds are relative to the invested notional since EA v1.03 (1 Dec 2026). v1.02 measured them against the account
+Take-profit and basket-loss addition thresholds are relative to the invested notional since EA v1.03 (1 Dec 2026). v1.02 measured them against the account
 balance B0: with a 0.01-lot basket worth about a quarter of a 10,000 USD account, a 2% threshold meant an 8% basket
 move, so the first S1 map showed almost no additions; it was stopped.
 
@@ -123,9 +130,9 @@ move, so the first S1 map showed almost no additions; it was stopped.
 - Filling mode taken from `SYMBOL_FILLING_MODE`; prices normalised to `SYMBOL_DIGITS`; return codes handled with
   bounded retries.
 - State after a terminal restart is rebuilt from open positions (magic + symbol): level and last fill prices from
-  positions, B0 and the P/L at the last addition from terminal global variables.
+  positions, B0, first-fill equity, the P/L at the last addition, any pending close reason and the cut pause deadline from terminal global variables.
 - **Disk safety (a past EA filled 150 GB of tester folders with its own journal file):**
-  - the EA never writes files: no `FileOpen`, no state journal; state lives in positions and terminal global variables;
+  - state lives in positions and terminal global variables. With a non-empty `InpRunTag`, `OnTester` overwrites one small CSV per tag, maximum level and integer cut percentage, with a header and one data row;
   - it prints only on events (entry, addition, exit, skipped addition, refused order attempt), never per tick;
     a refusal or "cannot add" condition is printed once per state, not on every retry or tick;
   - hard cap `InpMaxLogLines` (default 20,000 lines, about 2 MB): after it, one line "log limit reached" and silence
