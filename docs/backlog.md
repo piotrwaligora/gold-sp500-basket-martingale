@@ -22,6 +22,102 @@ result. Study #3's monthly-purchase backtest is therefore the benchmark and is r
 3. Checking blocks C1-C4 (H2) and the families on the full period. The full-history map (spec step 4) is dropped
    (Piotr, 3 Dec 2026): 40-60 h of MT5 for an answer the blocks already give (stop-outs 27% in S3, 16-27% in 2026).
 
+### Conclusion of study #1 (4 December 2026)
+
+Full period 16 Oct 2013 - 9 Oct 2026, 10,000 USD, 1:30, real ticks, net after spread, commission and historical
+financing day by day; every run checked by the checker (all consistent). Details: `results/full-period/README.md`.
+
+| Variant (multiplier / trigger mode / add-on trigger % / basket TP % / divergence %) | 10,000 USD -> | CAGR | Max DD (relative) | Net / max DD | Stop-outs | Positions | Baskets |
+|---|---|---|---|---|---|---|---|
+| Buy and hold of the whole 10,000 | 30,545 | 8.98% | 31.5% | 2.63 | 0 | 2 | 1 |
+| A 1.5 / 0 / 2.25 / 1.25 / 3.0 | 27,037 | 7.96% | 42.4% | 1.59 | 0 | 1,468 | 522 |
+| B 1.75 / 0 / 2.5 / 0.75 / 6.0 | 27,562 | 8.12% | 50.9% | 1.33 | 0 | 1,664 | 649 |
+| C 1.5 / 0 / 3.5 / 0.5 / 3.0 | 23,541 | 6.82% | 28.1% | 2.19 | 0 | 1,864 | 818 |
+| D 1.0 / 0 / 4.0 / 1.0 / 7.5 | 20,588 | 5.72% | 16.7% | 3.44 | 0 | 686 | 278 |
+| E 1.25 / 0 / 4.5 / 0.75 / 7.5 | 20,812 | 5.81% | 21.6% | 3.03 | 0 | 830 | 357 |
+| F 1.0 / 0 / 5.0 / 1.5 / 6.0 | 18,099 | 4.68% | 19.6% | 2.64 | 0 | 398 | 164 |
+| G (Codex) 1.0 / 0 / 4.5 / 0.75 / 7.5 | 19,609 | 5.32% | 18.9% | 3.29 | 0 | 758 | 326 |
+
+Where each variant comes from:
+- **Buy and hold:** gold + S&P basket bought with the whole 10,000 on 16 Oct 2013 and held to the end (no parameters).
+- **A, B, C:** optimisation on S1 2013-14, S2 2016-18, S3 2020-22 -> families frozen on 3 Dec -> checking blocks
+  C1 2015, C2 2019, C3 2023-25, C4 2026 (all FAIL in 2026) -> full period.
+- **D, E, F:** optimisation on 2026 -> the same grids on S1, S2, S3 (four-block rule) -> full period (Claude's choice).
+- **G:** as D, E, F, chosen independently by Codex.
+
+**Parameters of the variants** (EA `GreenLabFx_GoldSpxBasketMartingale.mq5` v1.03; every other input at its
+default: `InpMode` martingale, gold weight 50%, `InpBaseGoldLots` 0.01, `InpMaxLevels` 0 = unlimited, swap counted in
+the basket P/L):
+
+| Variant | `InpMultiplier` | `InpAddTriggerMode` | `InpAddTriggerPct` | `InpBasketTPPct` | `InpDivergencePct` | Where it comes from |
+|---|---|---|---|---|---|---|
+| A | 1.5 | 0 (basket loss) | 2.25 | 1.25 | 3.0 | selection blocks S1-S3, frozen 3 Dec (`results/families/DECISION.md`) |
+| B | 1.75 | 0 | 2.5 | 0.75 | 6.0 | as A |
+| C | 1.5 | 0 | 3.5 | 0.5 | 3.0 | as A |
+| D | 1.0 | 0 | 4.0 | 1.0 | 7.5 | task 1c: 2026 optimisation, then the four-block rule (Claude) |
+| E | 1.25 | 0 | 4.5 | 0.75 | 7.5 | as D (Claude) |
+| F | 1.0 | 0 | 5.0 | 1.5 | 6.0 | as D (Claude) |
+| G | 1.0 | 0 | 4.5 | 0.75 | 7.5 | as D, picked independently by Codex |
+
+**How A-C were checked** (checking blocks, one backtest each, fresh 10,000; net USD, max equity DD, net/DD;
+`results/checking/README.md`):
+
+| Block | Buy and hold (26% of capital) | A | B | C |
+|---|---|---|---|---|
+| C1 2015 | −175, 3.2%, −0.55 | −5, 9.8%, −0.00 | −98, 10.3%, −0.09 | +57, 3.4%, 0.16 |
+| C2 2019 | +488, 1.1%, 4.54 | +596, 1.0%, 5.92 | +653, 1.5%, 4.23 | +523, 1.0%, 5.01 |
+| C3 2023-25 | +2,884, 5.4%, 4.62 | +5,495, 22.3%, 1.93 | +5,513, 20.7%, 2.06 | +4,516, 13.4%, 2.67 |
+| C4 2026 (to 9 Oct) | +57, 16.8%, 0.03 | −6,916, 75.7%, −0.72 | +4,322, 77.0%, 0.45 | +4,105, 51.5%, 0.65 |
+
+Verdict under the frozen criterion: A, B and C all **FAIL** in 2026 (DD above 35%). That led to task 1c.
+
+**Task 1c: optimisation on 2026, then the families on the other years** (selection blocks S1-S3 and 2026, one
+optimisation per block over the same grids; ratio, max equity DD, net USD, trades per block, from the maps):
+
+| Family | S1 2013-14 | S2 2016-18 | S3 2020-22 | 2026 |
+|---|---|---|---|---|
+| D | 0.92, 2.8%, +265, 34 | 1.91, 3.0%, +603, 78 | 1.34, 18.3%, +2,506, 246 | 0.84, 26.5%, +2,623, 104 |
+| E | 0.78, 2.7%, +219, 32 | 2.16, 2.9%, +640, 96 | 1.03, 24.3%, +2,554, 262 | 0.79, 29.4%, +2,781, 130 |
+| F | 0.62, 2.7%, +172, 16 | 1.02, 3.7%, +400, 62 | 0.76, 21.2%, +1,645, 114 | 0.60, 22.4%, +1,562, 52 |
+| G | 0.78, 2.7%, +219, 32 | 2.16, 2.9%, +640, 96 | 0.61, 19.5%, +1,450, 230 | 0.73, 25.3%, +2,202, 110 |
+
+All seven variants were then run once over the whole period (table above).
+
+- **Decision (Piotr, 4 Dec 2026): no variant goes live in its present form.**
+  - **A, B, C** never go live as they are: full-period DD 28-51%, 52-77% in the 2026 block started from zero, and all
+    three FAIL the frozen criterion (C's 28% over the full period is the luck of starting in 2013). They get a chance
+    only after study #2 (protections: a limit on additions, a cut at x% of the account).
+  - **D, E, F, G** are candidates, not ready: they were chosen on 2026 data and checked on the same years, so no
+    untouched data is left and their result is inflated.
+  - **Every family** goes through the trailing exit and money management: D-G directly (multiplier 1.0-1.25); A-C
+    only after the protections of study #2 (a multiplier of 1.5-1.75 with a growing lot and no protection would wipe
+    the account out).
+  - The more variants are tested, the easier a lucky one; the final check is on something new: a forward test on demo
+    or another broker's data (final stage).
+- **Answer:** the best variant within a 30% drawdown earns 6.82% a year (C, DD 28.1%), 2.2 points a year below buy and
+  hold of the whole deposit (8.98%, DD 31.5%). No variant beats buy and hold in dollars; B comes closest (8.12%) at a
+  50.9% drawdown. Piotr's criterion (+4 points a year over monthly S&P 500 purchases at DD <= 30%) is out of reach
+  for this strategy as it is: about 6 points a year short.
+- **Why:** with a fixed 0.01 lot the EA uses a small fraction of the capital most of the time (1.1-1.4 entries per
+  basket on average) and closes baskets at a small profit, so the strong trends go to buy and hold. With multiplier
+  1.0 (D, F, G) it is no longer a martingale but buying on dips.
+- **Per unit of risk** families D, E and G beat buy and hold (net/max DD 3.0-3.4 against 2.6), so money management
+  at equal drawdown (a lot that grows with the account) may reverse the comparison, and a trailing exit may catch the
+  trends; both are later steps of this roadmap.
+- **Search:** 2026 map on the original grid (1,320 points): stop-out in 52% of points, median DD 69%. Four blocks (S1
+  2013-14, S2 2016-18, S3 2020-22, 2026) with the extension grid (324 points per block, written down before running):
+  of 2,236 points 828 have a stop-out somewhere, 1,403 qualify (no stop-out, ratio better than buy and hold in >= 3 of
+  4 blocks), 926 are plateau centres, 251 pass the robustness filters (worst block DD <= 30%, neighbours <= 35%,
+  >= 2 steps from a stop-out). Codex, independently, got the same counts and would trade none of the points (the best
+  point earns about 220 USD in its weakest block); it named family G.
+- **Sensitivity:** 2026 raised the drawdown of A, B and C from 13-16% to 28-51% (D-G nearly unchanged); a 0.1-point
+  different swap moved D from 21.2% to 16.7% DD on the same prices.
+- **Limitations:** 1c is exploratory - 2026 took part in choosing D-G, and picking the best of 2,236 points inflates
+  the result; S2, S3 and the 2026 grid carry Factory's PASS_BUDGET flag (data of all points complete, shared points
+  agree to the cent); buy and hold's worst year and time under water come from a daily valuation (approximation).
+- **Next:** the benchmark for the success criterion is the monthly purchase of a real S&P 500 fund with dividends
+  (study #3).
+
 ### Study #2: the same basket martingale with protections (after study #1, whatever its answer)
 
 A new EA version and a new spec with two parametrised protections, then the whole backtest flow again on the same
