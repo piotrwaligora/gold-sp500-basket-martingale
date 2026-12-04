@@ -94,3 +94,22 @@ management, a later step of the roadmap) and is not part of this study.
 - No taxes, no currency conversion (USD account).
 - The leverage model buys notional = leverage × cash; the account's 1:30 is the only margin rule; stop-out level as
   set in the tester for this account.
+
+## Amendment 1: daily-reset leveraged ETFs (4 December 2026, Piotr; written before any of these numbers was computed)
+
+Piotr asked how a leveraged ETF (e.g. Xtrackers S&P 500 2x Leveraged Daily Swap, Xetra DBPG) would have done. Such a
+fund resets its leverage every day, so it is computed outside MT5 from daily data, on the same periods, plans
+(DCA 2,000 + 400 on the 15th; lump 10,000) and assets (gold, S&P 500, both 50/50 of every amount, no rebalancing):
+
+- Daily closes: bid of the first tick at or after 00:00 of the next day in the Dukascopy tick files of XAUUSD and
+  USA_500_Index (the source of the tester's symbols), weekdays only.
+- Fund value per day: `NAV_t = NAV_{t-1} × (1 + L × r_t − (L − 1) × FedFunds_{t-1} × d/360 − TER × d/365)`, r_t the
+  index's daily return, d the calendar days since the previous close, Fed funds from `data/fred/DFF.csv`.
+- L = 1, 2 and 3. Assumed annual costs (TER): S&P 500 0.07% (1×), 0.60% (2×), 0.75% (3×); gold 0.15% (1×),
+  0.98% (2× and 3×) - typical published costs of such products, not a specific fund's.
+- Purchases at the day's close, fractional units allowed, no commission, no taxes, USD.
+- Dividends are left out, as in the MT5 runs (price index): a real S&P 500 fund would add roughly 1.3-1.8 points a
+  year at 1× (and about L times that, less financing, in a leveraged fund). Stated next to every result.
+- Same measures as §5 (IRR, time-weighted return, unit-value drawdown, worst year, longest time below a high). A fund
+  cannot go below zero and has no stop-out; a fall of 1/L in one day would wipe it out (none expected in this data,
+  checked and reported).
