@@ -1,0 +1,94 @@
+{
+  "order_id": "glfx-x4",
+  "note": "greenLabFx study #1, task 1c (exploratory, 4 Dec 2026), extension 2 pre-registered here before submission: map C4-ext2 on block C4 2026-01-01..2026-10-09, EA v1.03, mode 0 (basket loss) fixed, multiplier 1.0-1.25/0.25, trigger 4.0-6.0/0.25, TP 0.75-2.0/0.25, cut 6-9/1.5 = 324 points; overlap with extension 1 = 8 points (trigger 4.0, TP 0.75-1.5, cut 6, multiplier 1.0/1.25), must match. Reason: in the 4-block analysis (S1, S2, S3, C4) every robust plateau centre has multiplier 1.0, mode 0, trigger 3.25-4.0, cut 3-6, i.e. at the upper edges of trigger and cut. Criterion custom. Financing: C4 block rates XAUUSD_2 -4.57/2.74, USA_500_Index_2 -6.26/1.05 (long/short), set by Set-GlfxSwap before the run. 1c results do not feed study #2's family choice.",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "ab8fc09",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketTPPct": 0.5,
+    "InpDivergencePct": 1.5,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000
+  },
+  "runs": [
+    {
+      "name": "C4-ext2",
+      "kind": "optimization",
+      "from": "2026-01-01",
+      "to": "2026-10-09",
+      "mode": "complete",
+      "criterion": "custom",
+      "optimize": {
+        "InpMultiplier": {
+          "start": 1.0,
+          "step": 0.25,
+          "stop": 1.25
+        },
+        "InpAddTriggerPct": {
+          "start": 4.0,
+          "step": 0.25,
+          "stop": 6.0
+        },
+        "InpBasketTPPct": {
+          "start": 0.75,
+          "step": 0.25,
+          "stop": 2.0
+        },
+        "InpDivergencePct": {
+          "start": 6.0,
+          "step": 1.5,
+          "stop": 9.0
+        }
+      }
+    }
+  ],
+  "financing": {
+    "swap_mode": 5,
+    "rate_series": "data/fred/DFF.csv",
+    "rate_series_sha256": "65bffaeafa0de1aa426ec8247654084f3d228eeb3660a639127be9661d17837f",
+    "symbols": {
+      "XAUUSD_2": {
+        "long": -4.57,
+        "short": 2.74,
+        "markup": 0.91
+      },
+      "USA_500_Index_2": {
+        "long": -6.26,
+        "short": 1.05,
+        "markup": 2.6
+      }
+    }
+  }
+}

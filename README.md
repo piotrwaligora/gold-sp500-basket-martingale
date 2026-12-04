@@ -6,7 +6,7 @@ A **greenLabFx** research project by greenLab: forex and CFD strategy research, 
 50/50 basket of gold (XAUUSD) and the S&P 500 index (US500). We backtest it in the MetaTrader 5 strategy tester on
 real tick data with realistic retail costs.
 
-> Status: **research design under review** (see the open pull requests). No results yet.
+> Status (4 Dec 2026): selection blocks, checking blocks and full history done. No variant beats buy and hold of the whole deposit (8.98% a year); see `results/full-period/README.md`.
 > Not investment advice. Martingale position sizing can lose the whole account. This repository is research.
 
 ## The thesis
