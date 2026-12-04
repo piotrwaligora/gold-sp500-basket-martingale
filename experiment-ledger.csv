@@ -34,3 +34,25 @@ glfx-c4,C4-BH,backtest,2026-01-01,2026-10-09,d32e310a,5f1ab1b6,6a19083,gold -4.5
 glfx-c4,C4-A,backtest,2026-01-01,2026-10-09,5ae07d91,6524c01a,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family A
 glfx-c4,C4-B,backtest,2026-01-01,2026-10-09,7938eff6,2010b585,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family B
 glfx-c4,C4-C,backtest,2026-01-01,2026-10-09,dfdffd3e,5597ce57,6a19083,gold -4.57 / index -6.26 %/yr,ZGODNE,checking block; family C
+glfx-full,F-BH,backtest,2013-10-16,2026-10-09,9ebd6c2c,dd3380d3,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1a: buy and hold (26% of the deposit invested)
+glfx-bh10k,F-BH10k,backtest,2013-10-16,2026-10-09,26231bf6,79afb0ff,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,buy and hold of the whole deposit (gold 0.04 lot + index 3.02)
+glfx-full25,F-A25,backtest,2013-10-16,2025-12-31,01f1fb6b,facdf617,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1b: family A; first submission 82cb1287 with full-history rates cancelled
+glfx-full25,F-B25,backtest,2013-10-16,2025-12-31,ff528e4f,6bb1180a,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1b: family B
+glfx-full25,F-C25,backtest,2013-10-16,2025-12-31,a45c3344,2195c28c,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1b: family C
+glfx-full,F-A26,backtest,2013-10-16,2026-10-09,89b6cc45,3b549c83,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1b: family A
+glfx-full,F-B26,backtest,2013-10-16,2026-10-09,37c54f9f,17cb5759,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1b: family B
+glfx-full,F-C26,backtest,2013-10-16,2026-10-09,2fc97885,bb49088e,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1b: family C
+glfx-c4map,C4-ext,optimization,2026-01-01,2026-10-09,b5830fe3,7f893632,ab8fc09,gold -4.57 / index -6.26 %/yr,NIEPOTWIERDZONE (no run in order),"task 1c: 675 passes, job COMPLETED/PASSED; C4-map in the same order (508bc4aa) died with runner error WinError 1450"
+glfx-c4grid,C4-map,optimization,2026-01-01,2026-10-09,aebf7c18,10db19a9,ab8fc09,gold -4.57 / index -6.26 %/yr,NIEZGODNE (Factory job INTERRUPTED),"task 1c: 1,320 points in the XML, PASS_BUDGET flag as S2/S3; 75 overlap points identical to C4-ext"
+glfx-x4,C4-ext2,optimization,2026-01-01,2026-10-09,05914fd0,eb724c83,ab8fc09,gold -4.57 / index -6.26 %/yr,NIEPOTWIERDZONE (no run in order),"task 1c extension 2: 324 passes, 0 stop-outs; 8 overlap points identical to C4-ext"
+glfx-x3,S3-ext2,optimization,2020-01-01,2022-12-31,93ad1298,bb69b99f,ab8fc09,gold -1.63 / index -3.32 %/yr,NIEZGODNE (Factory job INTERRUPTED),"task 1c extension 2: 324 points in the XML, PASS_BUDGET flag; 0 stop-outs; 8 overlap points identical to S3-ext"
+glfx-x2,S2-ext2,optimization,2016-01-01,2018-12-31,2cc8eff6,cf69cf18,ab8fc09,gold -1.99 / index -3.68 %/yr,NIEZGODNE (Factory job INTERRUPTED),"task 1c extension 2: 324 points in the XML, PASS_BUDGET flag; 0 stop-outs; 8 overlap points identical to S2-ext"
+glfx-x1,S1-ext2,optimization,2013-10-16,2014-12-31,40e3dc9a,d46a268a,ab8fc09,gold -1.00 / index -2.69 %/yr,NIEPOTWIERDZONE (no run in order),"task 1c extension 2: 324 passes, 0 stop-outs; 8 overlap points identical to S1-ext"
+glfx-full1c25,F-D25,backtest,2013-10-16,2025-12-31,8b4de4ad,1e11593e,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1c: family D
+glfx-full1c25,F-E25,backtest,2013-10-16,2025-12-31,6cd8a2f7,b1150006,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1c: family E
+glfx-full1c25,F-F25,backtest,2013-10-16,2025-12-31,41038ddf,9bc9139e,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1c: family F
+glfx-full1c,F-D26,backtest,2013-10-16,2026-10-09,8ec64168,f54f2ad4,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1c: family D
+glfx-full1c,F-E26,backtest,2013-10-16,2026-10-09,de2c042c,284d7afd,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1c: family E
+glfx-full1c,F-F26,backtest,2013-10-16,2026-10-09,8806e163,349805e7,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1c: family F
+glfx-full1cg25,F-G25,backtest,2013-10-16,2025-12-31,2cb59fc4,86f60446,ab8fc09,gold -2.72 / index -4.41 %/yr,ZGODNE,task 1c: family G (Codex's pick)
+glfx-full1cg,F-G26,backtest,2013-10-16,2026-10-09,613c72a8,9a75972c,ab8fc09,gold -2.83 / index -4.52 %/yr,ZGODNE,task 1c: family G (Codex's pick)
