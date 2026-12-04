@@ -161,6 +161,27 @@ without strong correlation, so a basket of the two may recover where the earlier
   400 USD purchase is not changed by the account leverage alone), the 10-year window within the data (2013-10 to
   2026-10), and long-term financing costs, which decide question (2).
 
+### Conclusion of study #3 (4 December 2026)
+
+Done: spec `docs/study3-spec.md` (v1.0 + amendments 1-3), full numbers in `results/study3/README.md`. Piotr's
+decisions after the report: **from now on gold + S&P 500 only, leverage at most 3×**, leverage diversification closed;
+the reference is the daily-reset fund (ETF) over 2013-2026, the same period as study #1.
+
+Gold + S&P 500 half each, ETF, 2013-2026 (final value · IRR a year · max unit-value drawdown; S&P dividend yield
+1.3-1.8% a year):
+
+| Plan | 1× | 2× | 3× |
+|---|---|---|---|
+| Monthly purchases (2,000 + 400 a month, 64,000 deposited) | 174-178k · 14.0-14.3% · 22% | 314-331k · 21.8-22.5% · 41-42% | 465-506k · 27.0-28.1% · 57-58% |
+| Lump 10,000 | 43-44k · 11.8-12.2% · 24% | 96-105k · 19.0-19.9% · 48% | 163-190k · 24.0-25.5% · 67-68% |
+
+- Every calendar year from zero (MT5, 1-3×): no stop-out, most years positive; worst year -5.8% (1×), -12.5% (2×),
+  -18.8% (3×) of the money deposited.
+- Gold and S&P returns are practically uncorrelated here (0.08 daily, -0.04 monthly): together they have a smaller
+  drawdown than either alone at every leverage.
+- For every later EA: it runs on MT5 CFDs, which pay financing on the whole notional and get no dividends - 2-4 points
+  a year below a fund on the same assets. An EA has to beat the fund row above, not the MT5 result.
+
 ## Considered, low priority
 
 - **Both-legs profit exit** (close when each leg is up at least Y%): a stricter form of the basket take profit. It
