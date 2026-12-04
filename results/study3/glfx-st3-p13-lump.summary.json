@@ -1,0 +1,161 @@
+{
+  "order_id": "glfx-st3-p13-lump",
+  "runs": [
+    {
+      "name": "P13-LUMP-map",
+      "kind": "optimization",
+      "status": "NIEZGODNE",
+      "task_id": "eb5f1419-196d-4942-8dad-6c093c987032",
+      "job_id": "1d39e66188434dda8f1ea187717f22c5",
+      "problems": [
+        {
+          "status": "NIEZGODNE",
+          "message": "wyniki: brak 12 punktów siatki zamówienia, np. InpAsset=0, InpLeverageStep=0; InpAsset=0, InpLeverageStep=1; InpAsset=0, InpLeverageStep=2; InpAsset=0, InpLeverageStep=3; InpAsset=1, InpLeverageStep=0"
+        },
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "P13-LUMP-gold",
+      "kind": "backtest",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "9d268cec-6a4f-45e8-bff6-8b46ae0c1efc",
+      "job_id": "6e77d90c082449039836950746b86119",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "porównanie z optymalizacją P13-LUMP-map: optymalizacja niepotwierdzona"
+        }
+      ],
+      "notes": [
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 1 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −4 931,69 zamiast swapu testera −4 926,21"
+      ],
+      "trades": 1,
+      "places": 2,
+      "variants": {
+        "spread": "20345.45",
+        "spread + prowizja": "20345.030",
+        "spread + prowizja + swap testera": "15418.820",
+        "spread + prowizja + finansowanie historyczne": "15413.340"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2013": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.210",
+          "spread + prowizja + swap testera": "-0.210",
+          "spread + prowizja + finansowanie historyczne": "-0.210"
+        },
+        "2026": {
+          "spread": "20345.45",
+          "spread + prowizja": "20345.240",
+          "spread + prowizja + swap testera": "15419.030",
+          "spread + prowizja + finansowanie historyczne": "15413.550"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "P13-LUMP-index",
+      "kind": "backtest",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "3a855fcd-95f9-4a83-a5a2-fb17722f9342",
+      "job_id": "d3264f2955374b1993fe53097ffc785a",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "porównanie z optymalizacją P13-LUMP-map: optymalizacja niepotwierdzona"
+        }
+      ],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "finansowanie historyczne: 1 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −12 860,04 zamiast swapu testera −12 851,09"
+      ],
+      "trades": 1,
+      "places": 2,
+      "variants": {
+        "spread": "35713.64",
+        "spread + prowizja": "35713.640",
+        "spread + prowizja + swap testera": "22862.550",
+        "spread + prowizja + finansowanie historyczne": "22853.600"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2013": {
+          "spread": "0.00",
+          "spread + prowizja": "0.000",
+          "spread + prowizja + swap testera": "0.000",
+          "spread + prowizja + finansowanie historyczne": "0.000"
+        },
+        "2026": {
+          "spread": "35713.64",
+          "spread + prowizja": "35713.640",
+          "spread + prowizja + swap testera": "22862.550",
+          "spread + prowizja + finansowanie historyczne": "22853.600"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "P13-LUMP-both",
+      "kind": "backtest",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "a7048488-dad1-4a4d-a6ba-767dc7f49bea",
+      "job_id": "c5f932cd347140f494962701232c456f",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "porównanie z optymalizacją P13-LUMP-map: optymalizacja niepotwierdzona"
+        }
+      ],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 2 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −8 543,68 zamiast swapu testera −8 536,86"
+      ],
+      "trades": 2,
+      "places": 2,
+      "variants": {
+        "spread": "26574.83",
+        "spread + prowizja": "26574.650",
+        "spread + prowizja + swap testera": "18037.790",
+        "spread + prowizja + finansowanie historyczne": "18030.970"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2013": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.090",
+          "spread + prowizja + swap testera": "-0.090",
+          "spread + prowizja + finansowanie historyczne": "-0.090"
+        },
+        "2026": {
+          "spread": "26574.83",
+          "spread + prowizja": "26574.740",
+          "spread + prowizja + swap testera": "18037.880",
+          "spread + prowizja + finansowanie historyczne": "18031.060"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {},
+  "render_error": null
+}

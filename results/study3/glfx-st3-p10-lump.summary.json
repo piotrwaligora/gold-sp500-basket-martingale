@@ -1,0 +1,673 @@
+{
+  "order_id": "glfx-st3-p10-lump",
+  "runs": [
+    {
+      "name": "P10-LUMP-map",
+      "kind": "optimization",
+      "status": "ZGODNE",
+      "task_id": "442efbe6-2add-40cc-8a12-b9b27c51cfcb",
+      "job_id": "1a7b224a8f514f98a303adc30f290719",
+      "problems": [],
+      "notes": [
+        "RUN P10-LUMP-gold (ZGODNY) potwierdza przebieg InpAsset=0, InpLeverageStep=0 co do centa",
+        "RUN P10-LUMP-index (ZGODNY) potwierdza przebieg InpAsset=1, InpLeverageStep=0 co do centa",
+        "RUN P10-LUMP-both (ZGODNY) potwierdza przebieg InpAsset=2, InpLeverageStep=0 co do centa",
+        "symbole USA_500_Index_2: log optymalizacji ich nie pokazuje (Factory nie zapisuje linii agentów); ich załadowanie widać tylko w logu RUN-u P10-LUMP-both, P10-LUMP-gold, P10-LUMP-index tego samego przebiegu (potwierdzenie przez RUN, nie dowód z logu optymalizacji)",
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; model real_ticks z logu ma RUN P10-LUMP-both, P10-LUMP-gold, P10-LUMP-index tego samego przebiegu (potwierdzenie przez RUN, nie z logu optymalizacji)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "P10-LUMP-gold",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "ff230cb5-6c02-48ce-b8d2-380f945389d4",
+      "job_id": "2295b2aa365a47e5a4f02b58fe7f8ddb",
+      "problems": [],
+      "notes": [
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 1 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −4 966,20 zamiast swapu testera −4 959,93",
+        "RUN = przebieg 0 (InpAsset=0, InpLeverageStep=0) optymalizacji P10-LUMP-map co do centa (15 567,72, 1 transakcji); to zwycięzca rankingu MT5"
+      ],
+      "trades": 1,
+      "places": 2,
+      "variants": {
+        "spread": "20527.65",
+        "spread + prowizja": "20527.230",
+        "spread + prowizja + swap testera": "15567.300",
+        "spread + prowizja + finansowanie historyczne": "15561.030"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2016": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.210",
+          "spread + prowizja + swap testera": "-0.210",
+          "spread + prowizja + finansowanie historyczne": "-0.210"
+        },
+        "2026": {
+          "spread": "20527.65",
+          "spread + prowizja": "20527.440",
+          "spread + prowizja + swap testera": "15567.510",
+          "spread + prowizja + finansowanie historyczne": "15561.240"
+        }
+      },
+      "matched_pass": "0",
+      "matched": {
+        "P10-LUMP-map": "0"
+      }
+    },
+    {
+      "name": "P10-LUMP-index",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "c72a322f-c19c-4905-b3da-cfb22f843fb2",
+      "job_id": "70774b94559c4f11851e1bbc21aacdb0",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "finansowanie historyczne: 1 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −9 878,97 zamiast swapu testera −9 870,67",
+        "RUN = przebieg 1 (InpAsset=1, InpLeverageStep=0) optymalizacji P10-LUMP-map co do centa (16 126,89, 1 transakcji); to NIE jest zwycięzca rankingu MT5"
+      ],
+      "trades": 1,
+      "places": 2,
+      "variants": {
+        "spread": "25997.56",
+        "spread + prowizja": "25997.560",
+        "spread + prowizja + swap testera": "16126.890",
+        "spread + prowizja + finansowanie historyczne": "16118.590"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2016": {
+          "spread": "0.00",
+          "spread + prowizja": "0.000",
+          "spread + prowizja + swap testera": "0.000",
+          "spread + prowizja + finansowanie historyczne": "0.000"
+        },
+        "2026": {
+          "spread": "25997.56",
+          "spread + prowizja": "25997.560",
+          "spread + prowizja + swap testera": "16126.890",
+          "spread + prowizja + finansowanie historyczne": "16118.590"
+        }
+      },
+      "matched_pass": "1",
+      "matched": {
+        "P10-LUMP-map": "1"
+      }
+    },
+    {
+      "name": "P10-LUMP-both",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "fad45f95-029b-4a68-aec8-cc5d30b66ffe",
+      "job_id": "dafd8a5a5672444e9938e7680f4c8a75",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 2 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −7 057,22 zamiast swapu testera −7 050,39",
+        "RUN = przebieg 2 (InpAsset=2, InpLeverageStep=0) optymalizacji P10-LUMP-map co do centa (14 699,55, 2 transakcji); to NIE jest zwycięzca rankingu MT5"
+      ],
+      "trades": 2,
+      "places": 2,
+      "variants": {
+        "spread": "21749.94",
+        "spread + prowizja": "21749.760",
+        "spread + prowizja + swap testera": "14699.370",
+        "spread + prowizja + finansowanie historyczne": "14692.540"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2016": {
+          "spread": "0.00",
+          "spread + prowizja": "-0.090",
+          "spread + prowizja + swap testera": "-0.090",
+          "spread + prowizja + finansowanie historyczne": "-0.090"
+        },
+        "2026": {
+          "spread": "21749.94",
+          "spread + prowizja": "21749.850",
+          "spread + prowizja + swap testera": "14699.460",
+          "spread + prowizja + finansowanie historyczne": "14692.630"
+        }
+      },
+      "matched_pass": "2",
+      "matched": {
+        "P10-LUMP-map": "2"
+      }
+    }
+  ],
+  "sets": {
+    "p10-lump-gold": {
+      "years": {
+        "2016": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "0.00",
+            "spread + prowizja": "-0.210",
+            "spread + prowizja + swap testera": "-0.210",
+            "spread + prowizja + finansowanie historyczne": "-0.210"
+          }
+        },
+        "2017": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2018": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2019": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2020": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2021": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2022": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2023": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2024": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2025": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2026": {
+          "runs": [
+            "P10-LUMP-gold"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "20527.65",
+            "spread + prowizja": "20527.440",
+            "spread + prowizja + swap testera": "15567.510",
+            "spread + prowizja + finansowanie historyczne": "15561.240"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 11,
+      "in_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 11,
+        "spread + prowizja": 11,
+        "spread + prowizja + swap testera": 11,
+        "spread + prowizja + finansowanie historyczne": 11
+      },
+      "places": 2
+    },
+    "p10-lump-index": {
+      "years": {
+        "2016": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "0.00",
+            "spread + prowizja": "0.000",
+            "spread + prowizja + swap testera": "0.000",
+            "spread + prowizja + finansowanie historyczne": "0.000"
+          }
+        },
+        "2017": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2018": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2019": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2020": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2021": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2022": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2023": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2024": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2025": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2026": {
+          "runs": [
+            "P10-LUMP-index"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "25997.56",
+            "spread + prowizja": "25997.560",
+            "spread + prowizja + swap testera": "16126.890",
+            "spread + prowizja + finansowanie historyczne": "16118.590"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 11,
+      "in_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 11,
+        "spread + prowizja": 11,
+        "spread + prowizja + swap testera": 11,
+        "spread + prowizja + finansowanie historyczne": 11
+      },
+      "places": 2
+    },
+    "p10-lump-both": {
+      "years": {
+        "2016": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "0.00",
+            "spread + prowizja": "-0.090",
+            "spread + prowizja + swap testera": "-0.090",
+            "spread + prowizja + finansowanie historyczne": "-0.090"
+          }
+        },
+        "2017": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2018": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2019": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2020": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2021": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2022": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2023": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2024": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2025": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "tak",
+          "full": true,
+          "variants": {
+            "spread": "0",
+            "spread + prowizja": "0",
+            "spread + prowizja + swap testera": "0",
+            "spread + prowizja + finansowanie historyczne": "0"
+          }
+        },
+        "2026": {
+          "runs": [
+            "P10-LUMP-both"
+          ],
+          "in_sample": "częściowo",
+          "full": false,
+          "variants": {
+            "spread": "21749.94",
+            "spread + prowizja": "21749.850",
+            "spread + prowizja + swap testera": "14699.460",
+            "spread + prowizja + finansowanie historyczne": "14692.630"
+          }
+        }
+      },
+      "out_of_sample_years": 0,
+      "out_of_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_years": 11,
+      "in_sample_plus": {
+        "spread": 1,
+        "spread + prowizja": 1,
+        "spread + prowizja + swap testera": 1,
+        "spread + prowizja + finansowanie historyczne": 1
+      },
+      "out_of_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "in_sample_evaluable": {
+        "spread": 11,
+        "spread + prowizja": 11,
+        "spread + prowizja + swap testera": 11,
+        "spread + prowizja + finansowanie historyczne": 11
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}

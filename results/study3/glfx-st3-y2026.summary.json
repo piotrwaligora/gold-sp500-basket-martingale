@@ -1,0 +1,30 @@
+{
+  "order_id": "glfx-st3-y2026",
+  "runs": [
+    {
+      "name": "Y2026-map",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "a1fb70b0-6595-47a6-8e76-afbf4bd81a67",
+      "job_id": "d11e879115b445d59de04cf518c36d6f",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {},
+  "render_error": null
+}
