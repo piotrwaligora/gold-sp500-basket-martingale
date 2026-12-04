@@ -83,6 +83,17 @@ optimisation per block over the same grids; ratio, max equity DD, net USD, trade
 
 All seven variants were then run once over the whole period (table above).
 
+- **Decision (Piotr, 4 Dec 2026): no variant goes live in its present form.**
+  - **A, B, C** never go live as they are: full-period DD 28-51%, 52-77% in the 2026 block started from zero, and all
+    three FAIL the frozen criterion (C's 28% over the full period is the luck of starting in 2013). They get a chance
+    only after study #2 (protections: a limit on additions, a cut at x% of the account).
+  - **D, E, F, G** are candidates, not ready: they were chosen on 2026 data and checked on the same years, so no
+    untouched data is left and their result is inflated.
+  - **Every family** goes through the trailing exit and money management: D-G directly (multiplier 1.0-1.25); A-C
+    only after the protections of study #2 (a multiplier of 1.5-1.75 with a growing lot and no protection would wipe
+    the account out).
+  - The more variants are tested, the easier a lucky one; the final check is on something new: a forward test on demo
+    or another broker's data (final stage).
 - **Answer:** the best variant within a 30% drawdown earns 6.82% a year (C, DD 28.1%), 2.2 points a year below buy and
   hold of the whole deposit (8.98%, DD 31.5%). No variant beats buy and hold in dollars; B comes closest (8.12%) at a
   50.9% drawdown. Piotr's criterion (+4 points a year over monthly S&P 500 purchases at DD <= 30%) is out of reach
