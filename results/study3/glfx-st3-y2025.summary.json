@@ -1,0 +1,30 @@
+{
+  "order_id": "glfx-st3-y2025",
+  "runs": [
+    {
+      "name": "Y2025-map",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "04a596b6-889d-4f4f-8b09-e74783bc0011",
+      "job_id": "91bf455da1dd41718d26cca2d3b0066a",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {},
+  "render_error": null
+}
