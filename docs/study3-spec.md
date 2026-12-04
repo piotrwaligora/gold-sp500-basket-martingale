@@ -122,3 +122,12 @@ the repository, so the S&P 500 ETF variants are also computed with a constant di
 year** (a range around the yields of 2013-2026), accrued daily (`+ yield × L × d/365` on the fund's daily return,
 reinvested). Gold pays none. The MT5 results stay as they are (comparable with study #1, which had the same
 handicap); the report names the ETF with dividends as the benchmark for the success criterion.
+
+## Amendment 3: every calendar year from zero (4 December 2026, Piotr; before any run)
+
+Does the plan survive if it starts at a bad moment? For every calendar year 2014-2025 (1 January to 30 December), and
+the partial years 2013 (from 16 October) and 2026 (to 9 October), one optimisation from a fresh account: monthly
+purchases (DCA plan, 2,000 USD + 400 USD on the 15th), gold + S&P 500 (`InpAsset` 2), `InpLeverageStep` 0-3 =
+1×, 2×, 3×, 5× (Piotr asked for 2×, 3×, 5×; 1× is the reference). Financing at each year's own rate (average Fed funds
+of the year + markup, as study #1's blocks). Measures as §5, per year; the report shows, per leverage, in how many
+years the account was stopped out and the worst year's unit-value drawdown.
