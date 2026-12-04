@@ -24,13 +24,43 @@ result. Study #3's monthly-purchase backtest is therefore the benchmark and is r
 
 ### Conclusion of study #1 (4 December 2026)
 
-Best variant within a 30% drawdown: 6.8% a year (family C, full history); none beats buy and hold of the whole
-deposit in dollars (8.98%). Reasons: with a fixed 0.01 lot the EA uses a small fraction of the capital most of the
-time (1.1-1.4 entries per basket on average) and closes baskets at a small profit, so strong trends are left to buy
-and hold. Per unit of risk, families D, E and G are better than buy and hold (net/max DD 3.0-3.4 against 2.6), so
-money management at equal drawdown may reverse the comparison, and a trailing exit may catch trends; both are tested
-in the steps below. The benchmark for the success criterion is now the monthly purchase of a real S&P 500 fund with
-dividends (study #3).
+Full period 16 Oct 2013 - 9 Oct 2026, 10,000 USD, 1:30, real ticks, net after spread, commission and historical
+financing day by day; every run checked by the checker (all consistent). Details: `results/full-period/README.md`.
+
+| Variant (multiplier / add-on step % / basket TP % / divergence %) | 10,000 USD -> | CAGR | Max DD (relative) | Net / max DD | Stop-outs | Positions | Baskets |
+|---|---|---|---|---|---|---|---|
+| Buy and hold of the whole 10,000 | 30,545 | 8.98% | 31.5% | 2.63 | 0 | 2 | 1 |
+| A 1.5 / 2.25 / 1.25 / 3 | 27,037 | 7.96% | 42.4% | 1.59 | 0 | 1,468 | 522 |
+| B 1.75 / 2.5 / 0.75 / 6 | 27,562 | 8.12% | 50.9% | 1.33 | 0 | 1,664 | 649 |
+| C 1.5 / 3.5 / 0.5 / 3 | 23,541 | 6.82% | 28.1% | 2.19 | 0 | 1,864 | 818 |
+| D 1.0 / 4.0 / 1.0 / 7.5 | 20,588 | 5.72% | 16.7% | 3.44 | 0 | 686 | 278 |
+| E 1.25 / 4.5 / 0.75 / 7.5 | 20,812 | 5.81% | 21.6% | 3.03 | 0 | 830 | 357 |
+| F 1.0 / 5.0 / 1.5 / 6.0 | 18,099 | 4.68% | 19.6% | 2.64 | 0 | 398 | 164 |
+| G (Codex) 1.0 / 4.5 / 0.75 / 7.5 | 19,609 | 5.32% | 18.9% | 3.29 | 0 | 758 | 326 |
+
+- **Answer:** the best variant within a 30% drawdown earns 6.82% a year (C, DD 28.1%), 2.2 points a year below buy and
+  hold of the whole deposit (8.98%, DD 31.5%). No variant beats buy and hold in dollars; B comes closest (8.12%) at a
+  50.9% drawdown. Piotr's criterion (+4 points a year over monthly S&P 500 purchases at DD <= 30%) is out of reach
+  for this strategy as it is: about 6 points a year short.
+- **Why:** with a fixed 0.01 lot the EA uses a small fraction of the capital most of the time (1.1-1.4 entries per
+  basket on average) and closes baskets at a small profit, so the strong trends go to buy and hold. With multiplier
+  1.0 (D, F, G) it is no longer a martingale but buying on dips.
+- **Per unit of risk** families D, E and G beat buy and hold (net/max DD 3.0-3.4 against 2.6), so money management
+  at equal drawdown (a lot that grows with the account) may reverse the comparison, and a trailing exit may catch the
+  trends; both are later steps of this roadmap.
+- **Search:** 2026 map on the original grid (1,320 points): stop-out in 52% of points, median DD 69%. Four blocks (S1
+  2013-14, S2 2016-18, S3 2020-22, 2026) with the extension grid (324 points per block, written down before running):
+  of 2,236 points 828 have a stop-out somewhere, 1,403 qualify (no stop-out, ratio better than buy and hold in >= 3 of
+  4 blocks), 926 are plateau centres, 251 pass the robustness filters (worst block DD <= 30%, neighbours <= 35%,
+  >= 2 steps from a stop-out). Codex, independently, got the same counts and would trade none of the points (the best
+  point earns about 220 USD in its weakest block); it named family G.
+- **Sensitivity:** 2026 raised the drawdown of A, B and C from 13-16% to 28-51% (D-G nearly unchanged); a 0.1-point
+  different swap moved D from 21.2% to 16.7% DD on the same prices.
+- **Limitations:** 1c is exploratory - 2026 took part in choosing D-G, and picking the best of 2,236 points inflates
+  the result; S2, S3 and the 2026 grid carry Factory's PASS_BUDGET flag (data of all points complete, shared points
+  agree to the cent); buy and hold's worst year and time under water come from a daily valuation (approximation).
+- **Next:** the benchmark for the success criterion is the monthly purchase of a real S&P 500 fund with dividends
+  (study #3).
 
 ### Study #2: the same basket martingale with protections (after study #1, whatever its answer)
 
