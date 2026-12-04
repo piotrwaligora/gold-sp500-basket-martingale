@@ -1,6 +1,6 @@
 # Study #2: the basket martingale with protections, families A-G
 
-Version 1.0, 4 December 2026. Written by Claude from Piotr's design (4 Dec 2026, 23:20-23:35). **Status: written,
+Version 1.1, 4 December 2026 (1.1: the full-period backtests of the chosen combinations). Written by Claude from Piotr's design (4 Dec 2026, 23:20-23:35). **Status: written,
 not started** - no EA change, order or run until Piotr says go. Fixed before any run of this study; later changes only
 as dated amendments written before the runs they cover.
 
@@ -35,11 +35,15 @@ Implementation rules (for the EA change, done by Codex HIGH in one run and revie
 
 ## 3. Runs
 
+- In all: 7 optimisations (245 passes) and 57 backtests (1 cut smoke test, 7 full-period, 49 blocks), about 8-9
+  hours of MT5.
 - Period: study #1's full period, 2013-10-16 .. 2026-10-09, 10,000 USD, 1:30, real ticks, M1 on XAUUSD_2 with
   USA_500_Index_2, cost profile `tickmill_eu_raw`, tester swap at the period's average rate (gold -2.83 / +1.01, index
   -4.52 / -0.68 %/yr) and, in the checker, historical financing day by day.
 - One optimisation per family A-G (parameters as in `docs/backlog.md`, study #1 table) over `InpMaxLevels` 0-4 ×
   `InpBasketCutPct` 0-30 step 5 = 35 passes; 245 passes in all (about 12 minutes each; 5-6 hours on 8-10 agents).
+- Then one full-period backtest per family with its chosen combination (§5): 7 backtests, needed for the checker's
+  net after historical financing day by day and for MT5's HTML report with charts; the verdict uses these nets.
 - Then, for the combination chosen per family (§5), report-only backtests from a fresh 10,000 on each of study #1's
   blocks S1, S2, S3, C1, C2, C3, C4: does the protected family survive a start at a bad moment (A-C reached 52-77%
   drawdown in C4 2026 without protections). These do not change the choice.
