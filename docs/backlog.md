@@ -22,6 +22,16 @@ result. Study #3's monthly-purchase backtest is therefore the benchmark and is r
 3. Checking blocks C1-C4 (H2) and the families on the full period. The full-history map (spec step 4) is dropped
    (Piotr, 3 Dec 2026): 40-60 h of MT5 for an answer the blocks already give (stop-outs 27% in S3, 16-27% in 2026).
 
+### Conclusion of study #1 (4 December 2026)
+
+Best variant within a 30% drawdown: 6.8% a year (family C, full history); none beats buy and hold of the whole
+deposit in dollars (8.98%). Reasons: with a fixed 0.01 lot the EA uses a small fraction of the capital most of the
+time (1.1-1.4 entries per basket on average) and closes baskets at a small profit, so strong trends are left to buy
+and hold. Per unit of risk, families D, E and G are better than buy and hold (net/max DD 3.0-3.4 against 2.6), so
+money management at equal drawdown may reverse the comparison, and a trailing exit may catch trends; both are tested
+in the steps below. The benchmark for the success criterion is now the monthly purchase of a real S&P 500 fund with
+dividends (study #3).
+
 ### Study #2: the same basket martingale with protections (after study #1, whatever its answer)
 
 A new EA version and a new spec with two parametrised protections, then the whole backtest flow again on the same
