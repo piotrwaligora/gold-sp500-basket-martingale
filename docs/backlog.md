@@ -27,16 +27,23 @@ result. Study #3's monthly-purchase backtest is therefore the benchmark and is r
 Full period 16 Oct 2013 - 9 Oct 2026, 10,000 USD, 1:30, real ticks, net after spread, commission and historical
 financing day by day; every run checked by the checker (all consistent). Details: `results/full-period/README.md`.
 
-| Variant (multiplier / add-on step % / basket TP % / divergence %) | 10,000 USD -> | CAGR | Max DD (relative) | Net / max DD | Stop-outs | Positions | Baskets |
+| Variant (multiplier / trigger mode / add-on trigger % / basket TP % / divergence %) | 10,000 USD -> | CAGR | Max DD (relative) | Net / max DD | Stop-outs | Positions | Baskets |
 |---|---|---|---|---|---|---|---|
 | Buy and hold of the whole 10,000 | 30,545 | 8.98% | 31.5% | 2.63 | 0 | 2 | 1 |
-| A 1.5 / 2.25 / 1.25 / 3 | 27,037 | 7.96% | 42.4% | 1.59 | 0 | 1,468 | 522 |
-| B 1.75 / 2.5 / 0.75 / 6 | 27,562 | 8.12% | 50.9% | 1.33 | 0 | 1,664 | 649 |
-| C 1.5 / 3.5 / 0.5 / 3 | 23,541 | 6.82% | 28.1% | 2.19 | 0 | 1,864 | 818 |
-| D 1.0 / 4.0 / 1.0 / 7.5 | 20,588 | 5.72% | 16.7% | 3.44 | 0 | 686 | 278 |
-| E 1.25 / 4.5 / 0.75 / 7.5 | 20,812 | 5.81% | 21.6% | 3.03 | 0 | 830 | 357 |
-| F 1.0 / 5.0 / 1.5 / 6.0 | 18,099 | 4.68% | 19.6% | 2.64 | 0 | 398 | 164 |
-| G (Codex) 1.0 / 4.5 / 0.75 / 7.5 | 19,609 | 5.32% | 18.9% | 3.29 | 0 | 758 | 326 |
+| A 1.5 / 0 / 2.25 / 1.25 / 3.0 | 27,037 | 7.96% | 42.4% | 1.59 | 0 | 1,468 | 522 |
+| B 1.75 / 0 / 2.5 / 0.75 / 6.0 | 27,562 | 8.12% | 50.9% | 1.33 | 0 | 1,664 | 649 |
+| C 1.5 / 0 / 3.5 / 0.5 / 3.0 | 23,541 | 6.82% | 28.1% | 2.19 | 0 | 1,864 | 818 |
+| D 1.0 / 0 / 4.0 / 1.0 / 7.5 | 20,588 | 5.72% | 16.7% | 3.44 | 0 | 686 | 278 |
+| E 1.25 / 0 / 4.5 / 0.75 / 7.5 | 20,812 | 5.81% | 21.6% | 3.03 | 0 | 830 | 357 |
+| F 1.0 / 0 / 5.0 / 1.5 / 6.0 | 18,099 | 4.68% | 19.6% | 2.64 | 0 | 398 | 164 |
+| G (Codex) 1.0 / 0 / 4.5 / 0.75 / 7.5 | 19,609 | 5.32% | 18.9% | 3.29 | 0 | 758 | 326 |
+
+Where each variant comes from:
+- **Buy and hold:** gold + S&P basket bought with the whole 10,000 on 16 Oct 2013 and held to the end (no parameters).
+- **A, B, C:** optimisation on S1 2013-14, S2 2016-18, S3 2020-22 -> families frozen on 3 Dec -> checking blocks
+  C1 2015, C2 2019, C3 2023-25, C4 2026 (all FAIL in 2026) -> full period.
+- **D, E, F:** optimisation on 2026 -> the same grids on S1, S2, S3 (four-block rule) -> full period (Claude's choice).
+- **G:** as D, E, F, chosen independently by Codex.
 
 **Parameters of the variants** (EA `GreenLabFx_GoldSpxBasketMartingale.mq5` v1.03; every other input at its
 default: `InpMode` martingale, gold weight 50%, `InpBaseGoldLots` 0.01, `InpMaxLevels` 0 = unlimited, swap counted in
