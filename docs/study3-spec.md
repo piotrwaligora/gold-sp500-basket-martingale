@@ -31,8 +31,10 @@ Known consequence: one minimum gold lot (0.01 = 1 oz) costs 1,300-4,200 USD over
 month gold is bought every few months, not monthly. This is how the plan would work at this broker; it is reported,
 not corrected.
 
-**After a stop-out** (leverage ≥ 2) the plan goes on: deposits continue and the EA keeps buying from the next purchase
-moment, as a person keeping up a savings plan would. Every stop-out is counted and reported.
+**After a stop-out** (leverage ≥ 2) the plan goes on with what is left: the cash the target is built on is reset to
+the account equity right after the stop-out (split by asset), deposits continue and add to it, and the EA keeps buying
+from the next purchase moment, as a person keeping up a savings plan would (without the reset it would keep buying
+leverage × money that is already lost). Every stop-out is counted and reported; the IRR still counts every deposit.
 
 ## 3. Periods and costs
 
