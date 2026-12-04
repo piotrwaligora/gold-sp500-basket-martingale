@@ -113,3 +113,12 @@ fund resets its leverage every day, so it is computed outside MT5 from daily dat
 - Same measures as §5 (IRR, time-weighted return, unit-value drawdown, worst year, longest time below a high). A fund
   cannot go below zero and has no stop-out; a fall of 1/L in one day would wipe it out (none expected in this data,
   checked and reported).
+
+## Amendment 2: S&P 500 dividends in the ETF variants (4 December 2026, Piotr; before computing)
+
+The MT5 symbol is a price index and the tester credits no dividend adjustment, and Amendment 1 left dividends out
+too. For Piotr's real choice (an EA or a real S&P 500 fund) the benchmark must include them. No dividend history is in
+the repository, so the S&P 500 ETF variants are also computed with a constant dividend yield of **1.3% and 1.8% a
+year** (a range around the yields of 2013-2026), accrued daily (`+ yield × L × d/365` on the fund's daily return,
+reinvested). Gold pays none. The MT5 results stay as they are (comparable with study #1, which had the same
+handicap); the report names the ETF with dividends as the benchmark for the success criterion.
