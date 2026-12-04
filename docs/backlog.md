@@ -38,6 +38,44 @@ financing day by day; every run checked by the checker (all consistent). Details
 | F 1.0 / 5.0 / 1.5 / 6.0 | 18,099 | 4.68% | 19.6% | 2.64 | 0 | 398 | 164 |
 | G (Codex) 1.0 / 4.5 / 0.75 / 7.5 | 19,609 | 5.32% | 18.9% | 3.29 | 0 | 758 | 326 |
 
+**Parameters of the variants** (EA `GreenLabFx_GoldSpxBasketMartingale.mq5` v1.03; every other input at its
+default: `InpMode` martingale, gold weight 50%, `InpBaseGoldLots` 0.01, `InpMaxLevels` 0 = unlimited, swap counted in
+the basket P/L):
+
+| Variant | `InpMultiplier` | `InpAddTriggerMode` | `InpAddTriggerPct` | `InpBasketTPPct` | `InpDivergencePct` | Where it comes from |
+|---|---|---|---|---|---|---|
+| A | 1.5 | 0 (basket loss) | 2.25 | 1.25 | 3.0 | selection blocks S1-S3, frozen 3 Dec (`results/families/DECISION.md`) |
+| B | 1.75 | 0 | 2.5 | 0.75 | 6.0 | as A |
+| C | 1.5 | 0 | 3.5 | 0.5 | 3.0 | as A |
+| D | 1.0 | 0 | 4.0 | 1.0 | 7.5 | task 1c: 2026 optimisation, then the four-block rule (Claude) |
+| E | 1.25 | 0 | 4.5 | 0.75 | 7.5 | as D (Claude) |
+| F | 1.0 | 0 | 5.0 | 1.5 | 6.0 | as D (Claude) |
+| G | 1.0 | 0 | 4.5 | 0.75 | 7.5 | as D, picked independently by Codex |
+
+**How A-C were checked** (checking blocks, one backtest each, fresh 10,000; net USD, max equity DD, net/DD;
+`results/checking/README.md`):
+
+| Block | Buy and hold (26% of capital) | A | B | C |
+|---|---|---|---|---|
+| C1 2015 | −175, 3.2%, −0.55 | −5, 9.8%, −0.00 | −98, 10.3%, −0.09 | +57, 3.4%, 0.16 |
+| C2 2019 | +488, 1.1%, 4.54 | +596, 1.0%, 5.92 | +653, 1.5%, 4.23 | +523, 1.0%, 5.01 |
+| C3 2023-25 | +2,884, 5.4%, 4.62 | +5,495, 22.3%, 1.93 | +5,513, 20.7%, 2.06 | +4,516, 13.4%, 2.67 |
+| C4 2026 (to 9 Oct) | +57, 16.8%, 0.03 | −6,916, 75.7%, −0.72 | +4,322, 77.0%, 0.45 | +4,105, 51.5%, 0.65 |
+
+Verdict under the frozen criterion: A, B and C all **FAIL** in 2026 (DD above 35%). That led to task 1c.
+
+**Task 1c: optimisation on 2026, then the families on the other years** (selection blocks S1-S3 and 2026, one
+optimisation per block over the same grids; ratio, max equity DD, net USD, trades per block, from the maps):
+
+| Family | S1 2013-14 | S2 2016-18 | S3 2020-22 | 2026 |
+|---|---|---|---|---|
+| D | 0.92, 2.8%, +265, 34 | 1.91, 3.0%, +603, 78 | 1.34, 18.3%, +2,506, 246 | 0.84, 26.5%, +2,623, 104 |
+| E | 0.78, 2.7%, +219, 32 | 2.16, 2.9%, +640, 96 | 1.03, 24.3%, +2,554, 262 | 0.79, 29.4%, +2,781, 130 |
+| F | 0.62, 2.7%, +172, 16 | 1.02, 3.7%, +400, 62 | 0.76, 21.2%, +1,645, 114 | 0.60, 22.4%, +1,562, 52 |
+| G | 0.78, 2.7%, +219, 32 | 2.16, 2.9%, +640, 96 | 0.61, 19.5%, +1,450, 230 | 0.73, 25.3%, +2,202, 110 |
+
+All seven variants were then run once over the whole period (table above).
+
 - **Answer:** the best variant within a 30% drawdown earns 6.82% a year (C, DD 28.1%), 2.2 points a year below buy and
   hold of the whole deposit (8.98%, DD 31.5%). No variant beats buy and hold in dollars; B comes closest (8.12%) at a
   50.9% drawdown. Piotr's criterion (+4 points a year over monthly S&P 500 purchases at DD <= 30%) is out of reach
