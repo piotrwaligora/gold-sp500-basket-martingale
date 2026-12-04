@@ -89,9 +89,10 @@ All seven variants were then run once over the whole period (table above).
     only after study #2 (protections: a limit on additions, a cut at x% of the account).
   - **D, E, F, G** are candidates, not ready: they were chosen on 2026 data and checked on the same years, so no
     untouched data is left and their result is inflated.
-  - **Every family** goes through the trailing exit and money management: D-G directly (multiplier 1.0-1.25); A-C
-    only after the protections of study #2 (a multiplier of 1.5-1.75 with a growing lot and no protection would wipe
-    the account out).
+  - **Every family A-G** goes through study #2 first (protections as a safety limit, decided by Piotr on 4 Dec 2026,
+    23:15), then the trailing exit and money management with the protections on: for A-C the protections are
+    necessary (multiplier 1.5-1.75); for D-G they cut the tail before a growing lot multiplies it, since reaching the
+    fund row of study #3 (about 12% a year for a lump) needs roughly twice their return.
   - The more variants are tested, the easier a lucky one; the final check is on something new: a forward test on demo
     or another broker's data (final stage).
 - **Answer:** the best variant within a 30% drawdown earns 6.82% a year (C, DD 28.1%), 2.2 points a year below buy and
@@ -118,7 +119,7 @@ All seven variants were then run once over the whole period (table above).
 - **Next:** the benchmark for the success criterion is the monthly purchase of a real S&P 500 fund with dividends
   (study #3).
 
-### Study #2: the same basket martingale with protections (after study #1, whatever its answer)
+### Study #2: the same basket martingale with protections, for every family A-G (next)
 
 A new EA version and a new spec with two parametrised protections, then the whole backtest flow again on the same
 selection and checking blocks as study #1 (S1-S3, C1-C4), with families and criterion frozen before any checking
@@ -128,7 +129,9 @@ block:
 - **Account stop:** close the basket when the account is down x% (x a parameter) - the exact reference (from the
   deposit, the balance at basket entry or the equity peak) is fixed in the new spec.
 
-Question: does the martingale have an edge once its tail is cut? An earlier martingale family lost even with limits
+Families: all seven of study #1 (A-G), with the same protection grid. For D-G the protections are a safety limit
+for the money management step, not a source of profit. Question: does the martingale have an edge once its tail is
+cut? An earlier martingale family lost even with limits
 and a maximum level and was rejected (15 Oct 2026); this one rests on gold and the S&P 500 both rising in the long run
 without strong correlation, so a basket of the two may recover where the earlier one did not.
 
@@ -141,7 +144,7 @@ without strong correlation, so a basket of the two may recover where the earlier
    basket take profit and the breakeven exit).
 3. Then the same flow: selection maps, families, checking blocks, full period.
 
-### Step after that: money management, for the finalist only
+### Step after that: money management (every family that passes, protections on)
 
 - The base lot grows with the account (e.g. a lot per 10,000 USD of equity, a parameter).
 - Compared with buy and hold of the whole deposit **at equal maximum drawdown**, plus an order-of-events check (a bad
