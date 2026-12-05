@@ -1,0 +1,186 @@
+{
+  "order_id": "glfx-s2-bs2",
+  "note": "Study #2 (docs/study2-spec.md v1.1): report-only backtests from a fresh 10,000 on study #1's block S2 2016-01-01..2018-12-31, each family with its chosen protection (section 5): A cap 1 cut 5%; B cap 1 cut off; C cap 2 cut off; D cap none cut off; E cap none cut off; F cap none cut off; G cap none cut off. Financing: XAUUSD_2 -1.99/0.17, USA_500_Index_2 -3.68/-1.52 (long/short).",
+  "project": "greenLabFx-gold-sp500-basket-martingale",
+  "commit": "449346e",
+  "expert": "MQL5/Experts/GreenLabFx_GoldSpxBasketMartingale.mq5",
+  "symbols": [
+    "XAUUSD_2",
+    "USA_500_Index_2"
+  ],
+  "timeframe": "M1",
+  "model": "real_ticks",
+  "deposit": 10000,
+  "currency": "USD",
+  "leverage": 30,
+  "execution_delay_ms": 0,
+  "cost_profile": "tickmill_eu_raw",
+  "optimization_periods": [],
+  "enum_notes": "InpMode 0 = MARTINGALE (1 = BUY_HOLD), InpAddTriggerMode 0 = BASKET_LOSS (1 = PRICE_DROP)",
+  "params": {
+    "InpMode": 0,
+    "InpGoldSymbol": "XAUUSD_2",
+    "InpIndexSymbol": "USA_500_Index_2",
+    "InpGoldWeightPct": 50.0,
+    "InpBaseGoldLots": 0.01,
+    "InpMultiplier": 2.0,
+    "InpAddTriggerMode": 0,
+    "InpAddTriggerPct": 1.0,
+    "InpMaxLevels": 0,
+    "InpBasketCutPct": 0.0,
+    "InpCutPauseHours": 24,
+    "InpBasketTPPct": 0.5,
+    "InpDivergencePct": 1.5,
+    "InpRestartDelaySec": 10,
+    "InpIncludeSwap": true,
+    "InpCommissionGoldPerLotSide": 3.0,
+    "InpCommissionIndexPerLotSide": 0.0,
+    "InpMaxQuoteAgeSec": 10,
+    "InpRolloverBlockMin": 10,
+    "InpMagic": 260101,
+    "InpDeviationPoints": 30,
+    "InpMaxRetries": 3,
+    "InpRetryDelayMs": 500,
+    "InpRetryCooldownSec": 60,
+    "InpMaxLogLines": 20000,
+    "InpRunTag": ""
+  },
+  "runs": [
+    {
+      "name": "S2S2-A",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "AL1C5",
+      "params_override": {
+        "InpMultiplier": 1.5,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 2.25,
+        "InpBasketTPPct": 1.25,
+        "InpDivergencePct": 3.0,
+        "InpMaxLevels": 1,
+        "InpBasketCutPct": 5.0,
+        "InpRunTag": "s2bs2a"
+      }
+    },
+    {
+      "name": "S2S2-B",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "BL1C0",
+      "params_override": {
+        "InpMultiplier": 1.75,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 2.5,
+        "InpBasketTPPct": 0.75,
+        "InpDivergencePct": 6.0,
+        "InpMaxLevels": 1,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2b"
+      }
+    },
+    {
+      "name": "S2S2-C",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "CL2C0",
+      "params_override": {
+        "InpMultiplier": 1.5,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 3.5,
+        "InpBasketTPPct": 0.5,
+        "InpDivergencePct": 3.0,
+        "InpMaxLevels": 2,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2c"
+      }
+    },
+    {
+      "name": "S2S2-D",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "DL0C0",
+      "params_override": {
+        "InpMultiplier": 1.0,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 4.0,
+        "InpBasketTPPct": 1.0,
+        "InpDivergencePct": 7.5,
+        "InpMaxLevels": 0,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2d"
+      }
+    },
+    {
+      "name": "S2S2-E",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "EL0C0",
+      "params_override": {
+        "InpMultiplier": 1.25,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 4.5,
+        "InpBasketTPPct": 0.75,
+        "InpDivergencePct": 7.5,
+        "InpMaxLevels": 0,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2e"
+      }
+    },
+    {
+      "name": "S2S2-F",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "FL0C0",
+      "params_override": {
+        "InpMultiplier": 1.0,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 5.0,
+        "InpBasketTPPct": 1.5,
+        "InpDivergencePct": 6.0,
+        "InpMaxLevels": 0,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2f"
+      }
+    },
+    {
+      "name": "S2S2-G",
+      "kind": "backtest",
+      "from": "2016-01-01",
+      "to": "2018-12-31",
+      "set": "GL0C0",
+      "params_override": {
+        "InpMultiplier": 1.0,
+        "InpAddTriggerMode": 0,
+        "InpAddTriggerPct": 4.5,
+        "InpBasketTPPct": 0.75,
+        "InpDivergencePct": 7.5,
+        "InpMaxLevels": 0,
+        "InpBasketCutPct": 0.0,
+        "InpRunTag": "s2bs2g"
+      }
+    }
+  ],
+  "financing": {
+    "swap_mode": 5,
+    "rate_series": "data/fred/DFF.csv",
+    "rate_series_sha256": "65bffaeafa0de1aa426ec8247654084f3d228eeb3660a639127be9661d17837f",
+    "symbols": {
+      "XAUUSD_2": {
+        "long": -1.99,
+        "short": 0.17,
+        "markup": 0.91
+      },
+      "USA_500_Index_2": {
+        "long": -3.68,
+        "short": -1.52,
+        "markup": 2.6
+      }
+    }
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "order_id": "glfx-s2-full-g",
+  "runs": [
+    {
+      "name": "S2F-G",
+      "kind": "backtest",
+      "status": "ZGODNE",
+      "task_id": "39e3fa4d-e845-4bb9-b1e8-2fd64a8fe9d2",
+      "job_id": "2887ee7004f2448c9a33886fef03f285",
+      "problems": [],
+      "notes": [
+        "prowizja USA_500_Index_2: 0.0 USD/lot/stronę (stock_index_cfd, z profilu)",
+        "prowizja XAUUSD_2: 3.0 USD/lot/stronę (precious_metals, z profilu)",
+        "finansowanie historyczne: 758 zamknięć, dzienna stopa z data/fred/DFF.csv + marża; swap −2 915,02 zamiast swapu testera −2 565,37"
+      ],
+      "trades": 758,
+      "places": 2,
+      "variants": {
+        "spread": "12546.71",
+        "spread + prowizja": "12523.970",
+        "spread + prowizja + swap testera": "9958.600",
+        "spread + prowizja + finansowanie historyczne": "9608.950"
+      },
+      "commission_source": "profil tickmill_eu_raw",
+      "years": {
+        "2013": {
+          "spread": "114.14",
+          "spread + prowizja": "113.840",
+          "spread + prowizja + swap testera": "110.590",
+          "spread + prowizja + finansowanie historyczne": "112.210"
+        },
+        "2014": {
+          "spread": "213.86",
+          "spread + prowizja": "213.170",
+          "spread + prowizja + swap testera": "83.980",
+          "spread + prowizja + finansowanie historyczne": "148.090"
+        },
+        "2015": {
+          "spread": "197.33",
+          "spread + prowizja": "196.820",
+          "spread + prowizja + swap testera": "59.760",
+          "spread + prowizja + finansowanie historyczne": "126.470"
+        },
+        "2016": {
+          "spread": "345.54",
+          "spread + prowizja": "344.400",
+          "spread + prowizja + swap testera": "248.000",
+          "spread + prowizja + finansowanie historyczne": "290.040"
+        },
+        "2017": {
+          "spread": "274.79",
+          "spread + prowizja": "274.160",
+          "spread + prowizja + swap testera": "102.350",
+          "spread + prowizja + finansowanie historyczne": "155.930"
+        },
+        "2018": {
+          "spread": "259.39",
+          "spread + prowizja": "258.400",
+          "spread + prowizja + swap testera": "159.280",
+          "spread + prowizja + finansowanie historyczne": "163.600"
+        },
+        "2019": {
+          "spread": "564.47",
+          "spread + prowizja": "563.120",
+          "spread + prowizja + swap testera": "439.820",
+          "spread + prowizja + finansowanie historyczne": "431.490"
+        },
+        "2020": {
+          "spread": "1594.60",
+          "spread + prowizja": "1590.340",
+          "spread + prowizja + swap testera": "1427.660",
+          "spread + prowizja + finansowanie historyczne": "1497.030"
+        },
+        "2021": {
+          "spread": "706.21",
+          "spread + prowizja": "704.470",
+          "spread + prowizja + swap testera": "568.940",
+          "spread + prowizja + finansowanie historyczne": "636.660"
+        },
+        "2022": {
+          "spread": "156.09",
+          "spread + prowizja": "155.670",
+          "spread + prowizja + swap testera": "89.600",
+          "spread + prowizja + finansowanie historyczne": "122.410"
+        },
+        "2023": {
+          "spread": "1178.06",
+          "spread + prowizja": "1176.320",
+          "spread + prowizja + swap testera": "599.370",
+          "spread + prowizja + finansowanie historyczne": "381.980"
+        },
+        "2024": {
+          "spread": "1462.88",
+          "spread + prowizja": "1460.540",
+          "spread + prowizja + swap testera": "1272.480",
+          "spread + prowizja + finansowanie historyczne": "1106.100"
+        },
+        "2025": {
+          "spread": "3086.64",
+          "spread + prowizja": "3082.980",
+          "spread + prowizja + swap testera": "2802.130",
+          "spread + prowizja + finansowanie historyczne": "2627.830"
+        },
+        "2026": {
+          "spread": "2392.71",
+          "spread + prowizja": "2389.740",
+          "spread + prowizja + swap testera": "1994.640",
+          "spread + prowizja + finansowanie historyczne": "1809.110"
+        }
+      },
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {
+    "GL0C0": {
+      "years": {
+        "2013": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": false,
+          "variants": {
+            "spread": "114.14",
+            "spread + prowizja": "113.840",
+            "spread + prowizja + swap testera": "110.590",
+            "spread + prowizja + finansowanie historyczne": "112.210"
+          }
+        },
+        "2014": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "213.86",
+            "spread + prowizja": "213.170",
+            "spread + prowizja + swap testera": "83.980",
+            "spread + prowizja + finansowanie historyczne": "148.090"
+          }
+        },
+        "2015": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "197.33",
+            "spread + prowizja": "196.820",
+            "spread + prowizja + swap testera": "59.760",
+            "spread + prowizja + finansowanie historyczne": "126.470"
+          }
+        },
+        "2016": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "345.54",
+            "spread + prowizja": "344.400",
+            "spread + prowizja + swap testera": "248.000",
+            "spread + prowizja + finansowanie historyczne": "290.040"
+          }
+        },
+        "2017": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "274.79",
+            "spread + prowizja": "274.160",
+            "spread + prowizja + swap testera": "102.350",
+            "spread + prowizja + finansowanie historyczne": "155.930"
+          }
+        },
+        "2018": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "259.39",
+            "spread + prowizja": "258.400",
+            "spread + prowizja + swap testera": "159.280",
+            "spread + prowizja + finansowanie historyczne": "163.600"
+          }
+        },
+        "2019": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "564.47",
+            "spread + prowizja": "563.120",
+            "spread + prowizja + swap testera": "439.820",
+            "spread + prowizja + finansowanie historyczne": "431.490"
+          }
+        },
+        "2020": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "1594.60",
+            "spread + prowizja": "1590.340",
+            "spread + prowizja + swap testera": "1427.660",
+            "spread + prowizja + finansowanie historyczne": "1497.030"
+          }
+        },
+        "2021": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "706.21",
+            "spread + prowizja": "704.470",
+            "spread + prowizja + swap testera": "568.940",
+            "spread + prowizja + finansowanie historyczne": "636.660"
+          }
+        },
+        "2022": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "156.09",
+            "spread + prowizja": "155.670",
+            "spread + prowizja + swap testera": "89.600",
+            "spread + prowizja + finansowanie historyczne": "122.410"
+          }
+        },
+        "2023": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "1178.06",
+            "spread + prowizja": "1176.320",
+            "spread + prowizja + swap testera": "599.370",
+            "spread + prowizja + finansowanie historyczne": "381.980"
+          }
+        },
+        "2024": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "1462.88",
+            "spread + prowizja": "1460.540",
+            "spread + prowizja + swap testera": "1272.480",
+            "spread + prowizja + finansowanie historyczne": "1106.100"
+          }
+        },
+        "2025": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": true,
+          "variants": {
+            "spread": "3086.64",
+            "spread + prowizja": "3082.980",
+            "spread + prowizja + swap testera": "2802.130",
+            "spread + prowizja + finansowanie historyczne": "2627.830"
+          }
+        },
+        "2026": {
+          "runs": [
+            "S2F-G"
+          ],
+          "in_sample": "",
+          "full": false,
+          "variants": {
+            "spread": "2392.71",
+            "spread + prowizja": "2389.740",
+            "spread + prowizja + swap testera": "1994.640",
+            "spread + prowizja + finansowanie historyczne": "1809.110"
+          }
+        }
+      },
+      "out_of_sample_years": 14,
+      "out_of_sample_plus": {
+        "spread": 14,
+        "spread + prowizja": 14,
+        "spread + prowizja + swap testera": 14,
+        "spread + prowizja + finansowanie historyczne": 14
+      },
+      "in_sample_years": 0,
+      "in_sample_plus": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "out_of_sample_evaluable": {
+        "spread": 14,
+        "spread + prowizja": 14,
+        "spread + prowizja + swap testera": 14,
+        "spread + prowizja + finansowanie historyczne": 14
+      },
+      "in_sample_evaluable": {
+        "spread": 0,
+        "spread + prowizja": 0,
+        "spread + prowizja + swap testera": 0,
+        "spread + prowizja + finansowanie historyczne": 0
+      },
+      "places": 2
+    }
+  },
+  "render_error": null
+}
