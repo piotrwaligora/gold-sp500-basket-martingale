@@ -159,6 +159,25 @@ Chosen protection and full-period result (10,000 USD from 16 Oct 2013 to 9 Oct 2
   protections make A-C safe enough to go on, they do not create an edge. Next (roadmap): trailing take profit and money
   management with these protections on, both compared at equal drawdown.
 
+### Decision after study #2 (Piotr, 5 December 2026)
+
+Cross-family analysis of studies #1 and #2 (research-b `tools/scratch/s2_analysis.py`):
+- With a 0.01-lot base the EA rounds every addition to 0.01, so the multiplier is quantised: 1.5 and 1.75 both give
+  0.02 at the first addition, 1.25 gives 0.01 (E cap 1 equals G cap 1 to the cent). After the protections the
+  families are two strategies: fixed lot (D, E, F, G; yearly results correlated 0.95-0.99) and a capped martingale
+  1-2(-2) (A, B, C).
+- CAGR / max DD: D 0.34, others 0.20-0.28, buy and hold in MT5 0.29, the gold + S&P fund of study #3 0.50-0.64.
+  84-93% of every family's profit was made in 2020-2026; up to 2025 A-C ranked above D-G, 2026 reverses the order
+  (D-G were chosen on 2026).
+- D dominates A, B, F and G on the full period (higher CAGR and lower DD); C has the highest CAGR.
+
+**Decision:** the next steps use families **B (cap 1), C (cap 2) and D (no protection)** only; A, E, F and G are
+dropped. The basket cut is not optimised any more (a fixed catastrophe cut is tested only under money management);
+caps tested only as {1, 2, none}; multiplier, trigger, TP and divergence stay frozen. **Stop rule:** if the trailing
+take profit does not lift CAGR / max DD of B, C or D to about 0.5 (the 1x fund's level), the martingale line is closed
+before money management. Note for money management: with larger lots the rounding disappears and the multiplier acts
+at its nominal value, so B and C must be rerun there, not carried over.
+
 ### Step after study #2: trailing take profit (decided by Piotr, 3 Dec 2026)
 
 1. **Measure first:** a diagnostic EA change logs, per basket, its best floating profit and its profit at the close.
