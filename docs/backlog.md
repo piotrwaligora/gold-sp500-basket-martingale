@@ -228,6 +228,29 @@ Gold + S&P 500 half each, ETF, 2013-2026 (final value · IRR a year · max unit-
 - For every later EA: it runs on MT5 CFDs, which pay financing on the whole notional and get no dividends - 2-4 points
   a year below a fund on the same assets. An EA has to beat the fund row above, not the MT5 result.
 
+### Conclusion of study #4 (5 December 2026)
+
+Gold + S&P 500 half/half in daily-reset funds 1×/2×/3× over 1971-2011 and 2013-2026 (spec `docs/study4-spec.md`,
+numbers `results/study4/README.md`; T-bill + 0.5 financing, dividends net of 15%, monthly purchases). Study #3's
+results are reproduced exactly; 2013-2026 turns out to be the best regime in the data for leverage.
+
+| Monthly purchases, half/half | 1× | 2× | 3× |
+|---|---|---|---|
+| D70 / D80 / D90 / D00, IRR (no rebalancing) | 23.7 / 8.2 / 9.2 / 13.6% | 34.4 / 6.6 / 15.0 / 23.2% | 36.9 / 2.4 / 20.8 / 31.3% |
+| 2013-2026 (P13), no rebalancing | 14.0%, DD 22% | 21.3%, DD 42% | 26.0%, DD 58% |
+| 40 years 1971-2011, no rebalancing / yearly | 8.9 / 9.6%, DD 54 / 39% | 8.8 / 11.4%, DD 91 / 76% | 7.7 / 12.2%, DD 99 / 91% |
+| 10-year windows 1971-2011: median IRR, worst DD | 9.4%, 52% | 10.0%, 90% | 8.9%, 98% |
+
+- 2× beats 1× in 3 of 4 historical decades (not the 1980s) and in 63% of the 1971-2011 10-year windows, by a small
+  median margin, at about twice the drawdown; in 2013-2026 it wins in every window. Worst fall 1980-1982 (−91% at 2×
+  without rebalancing), up to 16-17 years below a previous high.
+- Over 40 years yearly rebalancing turns 2×/3× from no gain into +1.8/+2.6 points over 1×; over 10 years it helps in
+  about half the windows.
+- PIT 19% costs 0.5-4.4 points a year at 2× (IKE none); physical gold (tax-free after 6 months) beats a taxed gold ETF
+  when gold rises, and its 2-6% dealer spread costs only 0.2-0.6 points a year with monthly purchases.
+- Piotr's criterion (+4 points over S&P 1×, DD ≤ 30%): never met by 2× or 3×; by 1× half/half with rebalancing only
+  in the 1970s decade (and 5-7% of the rolling windows).
+
 ## Considered, low priority
 
 - **Both-legs profit exit** (close when each leg is up at least Y%): a stricter form of the basket take profit. It
