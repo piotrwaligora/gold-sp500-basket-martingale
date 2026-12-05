@@ -178,7 +178,19 @@ take profit does not lift CAGR / max DD of B, C or D to about 0.5 (the 1x fund's
 before money management. Note for money management: with larger lots the rounding disappears and the multiplier acts
 at its nominal value, so B and C must be rerun there, not carried over.
 
-### Step after study #2: trailing take profit (decided by Piotr, 3 Dec 2026)
+### Giveback test: stop rule applied (5 December 2026)
+
+Measured on study #2's full-period backtests, no new MT5 runs; full numbers in
+[results/giveback/README.md](../results/giveback/README.md).
+- Take-profit baskets give nothing back while held (they close at the first touch); a trailing stop after the take
+  profit has a negative median gain at every distance, and in a validated offline simulator (D) the best of 24
+  variants lifts CAGR / max DD only from 0.35 to 0.38 (B and C: 0.34 and 0.32 in a simulator that failed its gate).
+- Upper bound "each basket closed at its own maximum profit": B 0.40, C 0.41, D 0.41.
+
+**Result: the stop rule fires. The martingale line is closed;** the trailing take profit and money management steps
+below are not run. The reference for any later EA stays the gold + S&P fund of study #3 (CAGR / DD 0.50-0.64 at 1×).
+
+### Step after study #2: trailing take profit (decided by Piotr, 3 Dec 2026; not run, see the giveback test)
 
 1. **Measure first:** a diagnostic EA change logs, per basket, its best floating profit and its profit at the close.
    If baskets regularly give back a large part of their best profit (as some MT5 equity curves suggest), a trailing
