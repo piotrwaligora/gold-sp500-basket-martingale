@@ -179,3 +179,5 @@ glfx-s2-bc4,S2C4-D,backtest,2026-01-01,2026-10-09,7e10e73f,c8739165,449346e,gold
 glfx-s2-bc4,S2C4-E,backtest,2026-01-01,2026-10-09,53e1fbb2,b033b100,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
 glfx-s2-bc4,S2C4-F,backtest,2026-01-01,2026-10-09,2c8ecffe,f04e5608,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
 glfx-s2-bc4,S2C4-G,backtest,2026-01-01,2026-10-09,9aafbbce,dcd914af,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bc4cut,S2C4CUT-B,backtest,2026-01-01,2026-10-09,71308ffa,4a42f1b3,4eccbda,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 amendment 1: family B cap 1 cut 30% on C4 from 10,000 (report only)"
+glfx-s2-bc4cut,S2C4CUT-C,backtest,2026-01-01,2026-10-09,209d02fc,6288e866,4eccbda,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 amendment 1: family C cap 2 cut 30% on C4 from 10,000 (report only)"
