@@ -84,3 +84,12 @@ forward test.
 - One broker's symbols and costs; MT5 CFDs pay financing on the whole notional and get no dividends (study #3:
   2-4 points a year below a fund on the same assets).
 - A cut followed by a 24-hour pause may still re-enter a continuing move; the number of cuts is reported.
+
+## Amendment 1 (5 December 2026, 21:01, before the runs it covers): a fixed 30% catastrophe cut
+
+After the study, Piotr and Claude discussed a fixed basket cut of 30% as a catastrophe fuse (not an optimised
+parameter) for every family in the next steps. On the full period it changes nothing: for every family's chosen cap,
+the passes with cut 25% and 30% equal the pass without a cut to the cent (0 cuts; `results/study2/maps/s2-map.csv`).
+The only place it might fire is a start on 1 January 2026, where B (cap 1) reached 30.4% and C (cap 2) 41.1% drawdown.
+Two report-only backtests check this: block C4 (2026-01-01..2026-10-09, C4 rates, fresh 10,000) for B cap 1 / cut 30%
+and C cap 2 / cut 30% (order `glfx-s2-bc4cut`). They do not change the choice or the verdict of section 5.
