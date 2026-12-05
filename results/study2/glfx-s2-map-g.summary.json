@@ -1,0 +1,122 @@
+{
+  "order_id": "glfx-s2-map-g",
+  "runs": [
+    {
+      "name": "S2G-L0",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "8a7b34ad-e5e1-46be-b309-58e1481c7df7",
+      "job_id": "ee953c0ca8d44cc1a0d6549dff1a06a1",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2G-L1",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "426cb7d1-0bc3-4b4b-bbab-8c11fa3bfcea",
+      "job_id": "78704da235be4eb09b169bd5b5da348a",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2G-L2",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "717af8ef-b2ed-4096-b99b-74ed4daa0976",
+      "job_id": "50af59f092a74358a0d913e5c81733ba",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2G-L3",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "3a95e97a-ded4-40c9-b88c-09c1771b4934",
+      "job_id": "11d6afae2f7e4ea6ad2f833bdf9e3e90",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    },
+    {
+      "name": "S2G-L4",
+      "kind": "optimization",
+      "status": "NIEPOTWIERDZONE",
+      "task_id": "376f116c-591e-4734-8d14-f59b158057ef",
+      "job_id": "72692abca9654be5be4fe84c103ad0bd",
+      "problems": [
+        {
+          "status": "NIEPOTWIERDZONE",
+          "message": "symbole USA_500_Index_2: log optymalizacji nie zawiera linii agentów (Factory ich nie zapisuje), a żaden ZGODNY RUN tego samego przebiegu nie pokazuje ich załadowania"
+        }
+      ],
+      "notes": [
+        "model tików: log optymalizacji go nie pokazuje (linie agentów), jest tylko tester.ini Model=4; brak ZGODNEGO RUN-u tego samego przebiegu, więc model nie jest potwierdzony w żadnym logu (ograniczenie Factory, nie zmienia statusu)"
+      ],
+      "trades": null,
+      "places": null,
+      "variants": null,
+      "commission_source": null,
+      "years": {},
+      "matched_pass": null,
+      "matched": {}
+    }
+  ],
+  "sets": {},
+  "render_error": null
+}

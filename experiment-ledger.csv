@@ -87,3 +87,95 @@ glfx-st3-y2023,Y2023-map,optimization,2023-01-01,2023-12-30,dd455cf9,ba5c8e47,ad
 glfx-st3-y2024,Y2024-map,optimization,2024-01-01,2024-12-30,a8a8bc71,56df72dc,ad01292,gold -6.05 / index -7.74 %/yr,NIEPOTWIERDZONE,study #3 amendment 3: year 2024 from zero; S&P symbol load not visible in an optimisation-only log; daily records show index positions
 glfx-st3-y2025,Y2025-map,optimization,2025-01-01,2025-12-30,04a596b6,91bf455d,ad01292,gold -5.12 / index -6.81 %/yr,NIEPOTWIERDZONE,study #3 amendment 3: year 2025 from zero; S&P symbol load not visible in an optimisation-only log; daily records show index positions
 glfx-st3-y2026,Y2026-map,optimization,2026-01-01,2026-10-09,a1fb70b0,d11e8791,ad01292,gold -4.56 / index -6.25 %/yr,NIEPOTWIERDZONE,study #3 amendment 3: year 2026 from zero; S&P symbol load not visible in an optimisation-only log; daily records show index positions
+glfx-s2-smoke,S2-SMOKE,backtest,2026-01-01,2026-10-09,725e0494,30681280,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 control 3: family A, cut 1%: 65 cuts, each followed by >= 24 h without a basket"
+glfx-s2-map-a,S2A-L0,optimization,2013-10-16,2026-10-09,bf887803,f9d2f426,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-a,S2A-L1,optimization,2013-10-16,2026-10-09,50811d55,b53d86b4,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-a,S2A-L2,optimization,2013-10-16,2026-10-09,c35d2fc8,379bf303,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-a,S2A-L3,optimization,2013-10-16,2026-10-09,0590153b,a5f8cbbd,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-a,S2A-L4,optimization,2013-10-16,2026-10-09,5f7f4a78,57a9b28b,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-b,S2B-L0,optimization,2013-10-16,2026-10-09,defc299a,0db9c2e7,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-b,S2B-L1,optimization,2013-10-16,2026-10-09,8006a621,99c32f91,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-b,S2B-L2,optimization,2013-10-16,2026-10-09,0a937d7f,b644980c,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-b,S2B-L3,optimization,2013-10-16,2026-10-09,5d7f49d0,f12b94e8,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-b,S2B-L4,optimization,2013-10-16,2026-10-09,6d262533,f92d989c,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-c,S2C-L0,optimization,2013-10-16,2026-10-09,629e2ace,0919fa00,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-c,S2C-L1,optimization,2013-10-16,2026-10-09,7d7a8dea,8c92dcc4,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-c,S2C-L2,optimization,2013-10-16,2026-10-09,9b25472d,75953bf1,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-c,S2C-L3,optimization,2013-10-16,2026-10-09,39209eaf,5c4e9400,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-c,S2C-L4,optimization,2013-10-16,2026-10-09,5a3a5cbf,63186bf8,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-d,S2D-L0,optimization,2013-10-16,2026-10-09,916ca433,f603b92b,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-d,S2D-L1,optimization,2013-10-16,2026-10-09,5c8fe0ba,560d9427,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-d,S2D-L2,optimization,2013-10-16,2026-10-09,79bfe993,b011ab85,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-d,S2D-L3,optimization,2013-10-16,2026-10-09,dd7e8856,200af90d,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-d,S2D-L4,optimization,2013-10-16,2026-10-09,ce7f7d1f,6eaa1987,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-e,S2E-L0,optimization,2013-10-16,2026-10-09,b6da6c00,e877bbe2,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-e,S2E-L1,optimization,2013-10-16,2026-10-09,f30334f9,fab33d66,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-e,S2E-L2,optimization,2013-10-16,2026-10-09,ff28af5a,3ff25d7e,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-e,S2E-L3,optimization,2013-10-16,2026-10-09,ea12a5be,2b1974f3,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-e,S2E-L4,optimization,2013-10-16,2026-10-09,9f1cedd0,e38fd187,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-f,S2F-L0,optimization,2013-10-16,2026-10-09,c8a5c3e5,c01d606d,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-f,S2F-L1,optimization,2013-10-16,2026-10-09,2d366a21,777bebe5,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-f,S2F-L2,optimization,2013-10-16,2026-10-09,c62a6bef,f0d1d276,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-f,S2F-L3,optimization,2013-10-16,2026-10-09,4a7cb0bb,bbd63efa,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-f,S2F-L4,optimization,2013-10-16,2026-10-09,eba4e971,ce12e665,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-g,S2G-L0,optimization,2013-10-16,2026-10-09,8a7b34ad,ee953c0c,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap none x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-g,S2G-L1,optimization,2013-10-16,2026-10-09,426cb7d1,78704da2,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 1 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-g,S2G-L2,optimization,2013-10-16,2026-10-09,717af8ef,50af59f0,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 2 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-g,S2G-L3,optimization,2013-10-16,2026-10-09,3a95e97a,11d6afae,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 3 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-map-g,S2G-L4,optimization,2013-10-16,2026-10-09,376f116c,72692abc,449346e,gold -2.83 / index -4.52 %/yr,NIEPOTWIERDZONE,study #2 map: cap 4 x cut 0-30 step 5 (7 passes); 2nd symbol load not visible in an optimisation-only log
+glfx-s2-full-a,S2F-A,backtest,2013-10-16,2026-10-09,d62c7de1,242c4b87,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family A cap 1 cut 5.0
+glfx-s2-full-b,S2F-B,backtest,2013-10-16,2026-10-09,a5245ad8,0501f6d7,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family B cap 1 cut off
+glfx-s2-full-c,S2F-C,backtest,2013-10-16,2026-10-09,2e71695d,7456d84a,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family C cap 2 cut off
+glfx-s2-full-d,S2F-D,backtest,2013-10-16,2026-10-09,dacfbc49,ddc356a1,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family D cap none cut off
+glfx-s2-full-e,S2F-E,backtest,2013-10-16,2026-10-09,93b39c13,cff2a7bc,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family E cap none cut off
+glfx-s2-full-f,S2F-F,backtest,2013-10-16,2026-10-09,8dab3421,f44ae97f,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family F cap none cut off
+glfx-s2-full-g,S2F-G,backtest,2013-10-16,2026-10-09,39e3fa4d,2887ee70,449346e,gold -2.83 / index -4.52 %/yr,ZGODNE,study #2 full period: family G cap none cut off
+glfx-s2-bs1,S2S1-A,backtest,2013-10-16,2014-12-31,96629d40,018706b5,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bs1,S2S1-B,backtest,2013-10-16,2014-12-31,fd938c0f,7b304fa5,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bs1,S2S1-C,backtest,2013-10-16,2014-12-31,574e9370,d5953eb8,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bs1,S2S1-D,backtest,2013-10-16,2014-12-31,1e86d1be,29adf690,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bs1,S2S1-E,backtest,2013-10-16,2014-12-31,978a1027,23a11565,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bs1,S2S1-F,backtest,2013-10-16,2014-12-31,55e8311c,b97a9b18,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bs1,S2S1-G,backtest,2013-10-16,2014-12-31,9ad6262d,8a4c6d24,449346e,gold -1.0 / index -2.69 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bs2,S2S2-A,backtest,2016-01-01,2018-12-31,aaa65da7,89e7be65,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bs2,S2S2-B,backtest,2016-01-01,2018-12-31,c0efc7f8,61bf2d25,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bs2,S2S2-C,backtest,2016-01-01,2018-12-31,e50294c7,9bc1b566,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bs2,S2S2-D,backtest,2016-01-01,2018-12-31,1f120abc,cdeb8136,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bs2,S2S2-E,backtest,2016-01-01,2018-12-31,7ebd6e2a,d92827da,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bs2,S2S2-F,backtest,2016-01-01,2018-12-31,454e8537,9c59f83d,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bs2,S2S2-G,backtest,2016-01-01,2018-12-31,573d5b50,490ab2eb,449346e,gold -1.99 / index -3.68 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bs3,S2S3-A,backtest,2020-01-01,2022-12-31,2f9683c3,828d602c,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bs3,S2S3-B,backtest,2020-01-01,2022-12-31,214c480b,de8ff108,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bs3,S2S3-C,backtest,2020-01-01,2022-12-31,62c9e5be,dd297c90,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bs3,S2S3-D,backtest,2020-01-01,2022-12-31,f275395d,f2a9c66f,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bs3,S2S3-E,backtest,2020-01-01,2022-12-31,472a4f30,fd77fc90,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bs3,S2S3-F,backtest,2020-01-01,2022-12-31,b27b2d62,353b8884,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bs3,S2S3-G,backtest,2020-01-01,2022-12-31,b3af119d,c624d725,449346e,gold -1.63 / index -3.32 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bc1,S2C1-A,backtest,2015-01-01,2015-12-31,563453d3,94a04d3f,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bc1,S2C1-B,backtest,2015-01-01,2015-12-31,f3e3738f,94cae6a3,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bc1,S2C1-C,backtest,2015-01-01,2015-12-31,ffb42e1c,7f1d95a0,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bc1,S2C1-D,backtest,2015-01-01,2015-12-31,1694183f,63aa5082,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bc1,S2C1-E,backtest,2015-01-01,2015-12-31,6a7a3ca3,36ec1cd5,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bc1,S2C1-F,backtest,2015-01-01,2015-12-31,7abe8faa,a9df8215,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bc1,S2C1-G,backtest,2015-01-01,2015-12-31,0edb2275,6e28e44d,449346e,gold -1.05 / index -2.74 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bc2,S2C2-A,backtest,2019-01-01,2019-12-31,63949d39,ea3c7b9d,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bc2,S2C2-B,backtest,2019-01-01,2019-12-31,b0783373,9600cb50,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bc2,S2C2-C,backtest,2019-01-01,2019-12-31,4b922da0,f98fc2c6,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bc2,S2C2-D,backtest,2019-01-01,2019-12-31,b63bfdec,c935c7af,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bc2,S2C2-E,backtest,2019-01-01,2019-12-31,dc17629d,b3ed0fd6,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bc2,S2C2-F,backtest,2019-01-01,2019-12-31,2dfabe99,ef2dfe0b,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bc2,S2C2-G,backtest,2019-01-01,2019-12-31,c888afcf,c16dd652,449346e,gold -3.07 / index -4.76 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bc3,S2C3-A,backtest,2023-01-01,2025-12-31,f19cc920,fdd537f6,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bc3,S2C3-B,backtest,2023-01-01,2025-12-31,a60900c1,f73aa5df,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bc3,S2C3-C,backtest,2023-01-01,2025-12-31,09b36de4,34ccfa2a,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bc3,S2C3-D,backtest,2023-01-01,2025-12-31,01f62b3c,4bdc5118,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bc3,S2C3-E,backtest,2023-01-01,2025-12-31,6d3ccb45,75074be1,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bc3,S2C3-F,backtest,2023-01-01,2025-12-31,a1a00b4c,ed443295,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bc3,S2C3-G,backtest,2023-01-01,2025-12-31,14bd3cdd,9c60f9fb,449346e,gold -5.71 / index -7.4 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"
+glfx-s2-bc4,S2C4-A,backtest,2026-01-01,2026-10-09,e771fe91,8d1b5b4c,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family A cap 1 cut 5.0"
+glfx-s2-bc4,S2C4-B,backtest,2026-01-01,2026-10-09,400d9392,d2adce8d,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family B cap 1 cut off"
+glfx-s2-bc4,S2C4-C,backtest,2026-01-01,2026-10-09,744ff22a,73d09370,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family C cap 2 cut off"
+glfx-s2-bc4,S2C4-D,backtest,2026-01-01,2026-10-09,7e10e73f,c8739165,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family D cap none cut off"
+glfx-s2-bc4,S2C4-E,backtest,2026-01-01,2026-10-09,53e1fbb2,b033b100,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family E cap none cut off"
+glfx-s2-bc4,S2C4-F,backtest,2026-01-01,2026-10-09,2c8ecffe,f04e5608,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family F cap none cut off"
+glfx-s2-bc4,S2C4-G,backtest,2026-01-01,2026-10-09,9aafbbce,dcd914af,449346e,gold -4.57 / index -6.26 %/yr,ZGODNE,"study #2 block from 10,000: family G cap none cut off"

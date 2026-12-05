@@ -119,9 +119,9 @@ All seven variants were then run once over the whole period (table above).
 - **Next:** the benchmark for the success criterion is the monthly purchase of a real S&P 500 fund with dividends
   (study #3).
 
-### Study #2: the same basket martingale with protections, for every family A-G (next)
+### Study #2: the same basket martingale with protections, for every family A-G (done 5 Dec 2026)
 
-Spec: `docs/study2-spec.md` v1.0 (4 Dec 2026), written, **not started** until Piotr's go.
+Spec: `docs/study2-spec.md` v1.1 (4 Dec 2026); run 4-5 Dec 2026 on Piotr's go; results `results/study2/README.md`.
 
 A new EA version and a new spec with two parametrised protections, then the whole backtest flow again on the same
 selection and checking blocks as study #1 (S1-S3, C1-C4), with families and criterion frozen before any checking
@@ -136,6 +136,28 @@ for the money management step, not a source of profit. Question: does the martin
 cut? An earlier martingale family lost even with limits
 and a maximum level and was rejected (15 Oct 2026); this one rests on gold and the S&P 500 both rising in the long run
 without strong correlation, so a basket of the two may recover where the earlier one did not.
+
+### Conclusion of study #2 (5 December 2026)
+
+All controls pass (off = study #1 to the cent for A-G; cap 4 = no cap for B-G; the cut and its 24-hour pause work).
+Chosen protection and full-period result (10,000 USD from 16 Oct 2013 to 9 Oct 2026, net after historical financing):
+
+| Family | Cap / cut | 10,000 → | CAGR | Max DD | Net/DD (study #1) | Verdict |
+|---|---|---|---|---|---|---|
+| A | 1 / 5% | 16,071 | 3.72% | 18.5% | 2.64 (1.59) | PASS |
+| B | 1 / off | 19,751 | 5.38% | 19.1% | 2.60 (1.33) | PASS |
+| C | 2 / off | 22,124 | 6.31% | 23.2% | 2.43 (2.19) | PASS |
+| D | none / off | 20,588 | 5.72% | 16.7% | 3.44 (3.44) | PASS |
+| E | none / off | 20,812 | 5.81% | 21.6% | 3.03 (3.03) | PASS |
+| F | none / off | 18,099 | 4.68% | 19.6% | 2.64 (2.64) | PASS |
+| G | none / off | 19,609 | 5.32% | 18.9% | 3.29 (3.29) | PASS |
+
+- The cap on additions is what helps A-C (DD 42-51% -> 18-23%), at a cost of 0.5-4.2 points a year; the basket cut
+  is chosen only for A and costs profit wherever it fires often. D-G need no protection.
+- From a fresh 10,000 on all 7 blocks: no stop-out; in 2026 A and B fall from 76-77% to 30% DD, C from 52% to 41%.
+- Every variant stays at 3.7-6.3% a year, far below the gold + S&P fund of study #3 (about 12% lump sum at 1×). The
+  protections make A-C safe enough to go on, they do not create an edge. Next (roadmap): trailing take profit and money
+  management with these protections on, both compared at equal drawdown.
 
 ### Step after study #2: trailing take profit (decided by Piotr, 3 Dec 2026)
 
