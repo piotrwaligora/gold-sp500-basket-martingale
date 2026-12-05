@@ -60,6 +60,21 @@ checking runs).
 **No stop-out in any of the 49 blocks.** In 2026 (C4) the cap brings A and B from 76-77% to 30% DD and C from 52% to
 41%; started on 1 January 2026, C still has a 41% drawdown.
 
+## Amendment 1: a fixed 30% catastrophe cut (5 Dec 2026, report only)
+
+On the full period a 30% cut never fires for any family's chosen cap (identical to no cut). Started on 1 January 2026
+(block C4, fresh 10,000, both ZGODNE, `glfx-s2-bc4cut.summary.md`):
+
+| Family | No cut | Cut 30% |
+|---|---|---|
+| B cap 1 | 13,055 (+30.6%), DD 30.4% | 10,405 (+4.1%), DD 33.3%, 1 cut |
+| C cap 2 | 13,082 (+30.8%), DD 41.1% | 10,561 (+5.6%), DD 34.3%, 1 cut (23 Mar 2026, basket at level 2, -3,661 USD) |
+
+The cut fires once, in the March 2026 fall, and costs about 2,500 USD in both: the baskets it closed recovered later.
+It lowers C's drawdown (41% to 34%) but raises B's (30% to 33%: the loss is realised and the account falls further).
+A 30% fuse is therefore not free once the position is large relative to the account, as it will be under money
+management (lot growing with the account): there it has to be tested again, not assumed.
+
 ## Conclusions
 
 - Every family passes. For A, B and C the rule chooses a **cap on additions** (A 1, B 1, C 2) and the basket cut only
